@@ -1,0 +1,77 @@
+.gd-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--brand-navy);
+  cursor: pointer;
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gd-theme-btn:hover {
+  border-color: var(--brand-royal);
+  color: var(--brand-royal);
+}
+
+.gd-theme-btn:active {
+  transform: scale(0.94);
+}
+
+.gd-theme-svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  overflow: visible;
+}
+
+.gd-theme-svg__core {
+  transform-origin: center;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gd-theme-svg__mask-cut {
+  transition:
+    cx 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    cy 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gd-theme-svg__rays {
+  transform-origin: center;
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gd-theme-btn[data-mode="light"] .gd-theme-svg__core {
+  transform: scale(0.62);
+}
+
+.gd-theme-btn[data-mode="light"] .gd-theme-svg__rays {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.gd-theme-btn[data-mode="dark"] .gd-theme-svg__core {
+  transform: scale(1);
+}
+
+.gd-theme-btn[data-mode="dark"] .gd-theme-svg__rays {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-theme-btn,
+  .gd-theme-svg__core,
+  .gd-theme-svg__mask-cut,
+  .gd-theme-svg__rays {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,31 @@
+name = "gendigital-web"
+main = "worker/index.ts"
+compatibility_date = "2025-12-01"
+
+[assets]
+directory = "./frontend/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/media/*"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[vars]
+SITE_NAME = "Gendigital.id"
+TELEGRAM_URL = "https://t.me/gendigital_id"
+PUBLIC_MEDIA_BASE_URL = "/media"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gendigital-db"
+database_id = "26dec38d-ca84-4da0-8be2-f0e50967b67e"
+migrations_dir = "migrations"
+
+# Aktifkan R2 di Cloudflare Dashboard lalu uncomment blok berikut untuk penyimpanan media R2 5 MB:
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "gendigital-media"
