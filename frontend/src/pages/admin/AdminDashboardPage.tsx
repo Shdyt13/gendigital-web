@@ -20,6 +20,7 @@ import {
   usePromoMutations,
 } from '@/lib/adminQueries';
 import { useI18n } from '@/lib/i18n';
+import { IMAGE_ACCEPT_ATTR, validateImageFile } from '@/lib/validation';
 import type { ProjectStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
@@ -28,9 +29,10 @@ import { InstallShortcutButton } from '@/components/admin/InstallShortcutButton'
 import { RollingNumber } from '@/components/ui/RollingNumber';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ErrorState } from '@/components/ui/StateBlocks';
+import { ValidationAlert } from '@/components/ui/ValidationAlert';
 
 export function AdminDashboardPage() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const navigate = useNavigate();
 
   const dashboardQuery = useAdminDashboard();
@@ -45,6 +47,8 @@ export function AdminDashboardPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | ProjectStatus>('all');
   const [dragActive, setDragActive] = useState(false);
+  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
 
   const stats = dashboardQuery.data?.stats;
 
@@ -106,7 +110,30 @@ export function AdminDashboardPage() {
 
   async function handleFileUpload(file: File | undefined) {
     if (!file) return;
-    await mediaMutations.upload.mutateAsync(file);
+    setUploadErrors([]);
+    setUploadSuccess(null);
+
+    const check = validateImageFile(file, locale);
+    if (!check.valid) {
+      setUploadErrors(check.errors);
+      return;
+    }
+
+    try {
+      const uploaded = await mediaMutations.upload.mutateAsync(file);
+      setUploadSuccess(
+        t(
+          `Berhasil mengunggah "${file.name}" (${uploaded.url}).`,
+          `Successfully uploaded "${file.name}" (${uploaded.url}).`,
+        ),
+      );
+    } catch (err) {
+      setUploadErrors([
+        err instanceof Error
+          ? err.message
+          : t('Gagal mengunggah gambar. Coba lagi.', 'Failed to upload image. Please try again.'),
+      ]);
+    }
   }
 
   function handleDrop(e: DragEvent<HTMLLabelElement>) {
@@ -478,6 +505,21 @@ export function AdminDashboardPage() {
           </Link>
         </div>
 
+        <ValidationAlert
+          variant="error"
+          messages={uploadErrors}
+          onDismiss={() => setUploadErrors([])}
+          className="mt-3"
+        />
+        {uploadSuccess ? (
+          <ValidationAlert
+            variant="success"
+            messages={[uploadSuccess]}
+            onDismiss={() => setUploadSuccess(null)}
+            className="mt-3"
+          />
+        ) : null}
+
         <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           <label
             onDragOver={(e) => {
@@ -502,13 +544,19 @@ export function AdminDashboardPage() {
               {t('Tarik file gambar ke sini atau klik untuk unggah', 'Drag & drop image here or click to upload')}
             </span>
             <span className="text-[11px] text-(--text-muted)">
-              {t('Maks. 5MB (PNG, JPG, WEBP)', 'Max 5MB (PNG, JPG, WEBP)')}
+              {t(
+                'PNG, JPG, WEBP, GIF, AVIF · Proyek 16:10 (1280×800 px) · Promo 4:3 (1200×900 px)',
+                'PNG, JPG, WEBP, GIF, AVIF · Project 16:10 (1280×800 px) · Promo 4:3 (1200×900 px)',
+              )}
             </span>
             <input
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+              accept={IMAGE_ACCEPT_ATTR}
               className="hidden"
-              onChange={(e) => void handleFileUpload(e.target.files?.[0])}
+              onChange={(e) => {
+                void handleFileUpload(e.target.files?.[0]);
+                e.currentTarget.value = '';
+              }}
             />
           </label>
 

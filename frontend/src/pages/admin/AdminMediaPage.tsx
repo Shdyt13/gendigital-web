@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Check, Copy, Loader2, Trash2, Upload } from 'lucide-react';
 import { useAdminMedia, useMediaMutations } from '@/lib/adminQueries';
 import { useI18n } from '@/lib/i18n';
+import { IMAGE_ACCEPT_ATTR, validateImageFile } from '@/lib/validation';
 import { EmptyState, ErrorState } from '@/components/ui/StateBlocks';
+import { ValidationAlert } from '@/components/ui/ValidationAlert';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -11,14 +13,39 @@ function formatBytes(bytes: number): string {
 }
 
 export function AdminMediaPage() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const mediaQuery = useAdminMedia();
   const { upload, remove } = useMediaMutations();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+  const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
 
   async function handleUpload(file: File | undefined) {
     if (!file) return;
-    await upload.mutateAsync(file);
+    setUploadErrors([]);
+    setUploadSuccess(null);
+
+    const check = validateImageFile(file, locale);
+    if (!check.valid) {
+      setUploadErrors(check.errors);
+      return;
+    }
+
+    try {
+      const uploaded = await upload.mutateAsync(file);
+      setUploadSuccess(
+        t(
+          `Gambar "${file.name}" berhasil diunggah (${uploaded.url}).`,
+          `Image "${file.name}" uploaded successfully (${uploaded.url}).`,
+        ),
+      );
+    } catch (err) {
+      setUploadErrors([
+        err instanceof Error
+          ? err.message
+          : t('Gagal mengunggah file gambar.', 'Failed to upload image file.'),
+      ]);
+    }
   }
 
   function handleCopy(key: string, url: string) {
@@ -48,12 +75,43 @@ export function AdminMediaPage() {
           {t('Unggah Gambar (Maks 5 MB)', 'Upload Image (Max 5 MB)')}
           <input
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+            accept={IMAGE_ACCEPT_ATTR}
             className="hidden"
-            onChange={(e) => handleUpload(e.target.files?.[0])}
+            onChange={(e) => {
+              void handleUpload(e.target.files?.[0]);
+              e.currentTarget.value = '';
+            }}
           />
         </label>
       </div>
+
+      <div className="card-elevated px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-(--text-secondary)">
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-(--brand-royal) font-semibold">
+          {t('Panduan Rasio', 'Aspect Ratio Guide')}
+        </span>
+        <span>
+          <strong className="text-(--brand-navy)">{t('Thumbnail Proyek:', 'Project Thumbnail:')}</strong>{' '}
+          <span className="font-mono-tabular">16:10 / 16:9 (1280×800 px)</span>
+        </span>
+        <span>
+          <strong className="text-(--brand-navy)">{t('Banner Promo:', 'Promo Banner:')}</strong>{' '}
+          <span className="font-mono-tabular">4:3 / 16:10 (1200×900 px)</span>
+        </span>
+        <span className="text-(--text-muted)">PNG, JPG, WEBP, GIF, AVIF</span>
+      </div>
+
+      <ValidationAlert
+        variant="error"
+        messages={uploadErrors}
+        onDismiss={() => setUploadErrors([])}
+      />
+      {uploadSuccess ? (
+        <ValidationAlert
+          variant="success"
+          messages={[uploadSuccess]}
+          onDismiss={() => setUploadSuccess(null)}
+        />
+      ) : null}
 
       {mediaQuery.isError ? (
         <ErrorState

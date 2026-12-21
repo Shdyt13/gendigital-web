@@ -86,7 +86,7 @@ export function PromosPage() {
                     <div className="inline-flex items-center gap-2 font-mono-tabular text-xs text-(--text-muted)">
                       <Calendar className="w-3.5 h-3.5 text-(--brand-royal)" strokeWidth={1.75} />
                       <span>
-                        Berlaku {formatDateId(promo.start_date)} — œ {formatDateId(promo.end_date)}
+                        Berlaku {formatDateId(promo.start_date)} – {formatDateId(promo.end_date)}
                       </span>
                     </div>
                     <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-(--brand-navy)">

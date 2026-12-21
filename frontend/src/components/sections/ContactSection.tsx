@@ -4,12 +4,13 @@ import { ArrowUpRight, Check, Loader2, Send } from 'lucide-react';
 import { api } from '@/lib/api';
 import { BRAND, buildTelegramDeepLink } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
+import { validateContactInput } from '@/lib/validation';
 import { PixelMark } from '@/components/ui/PixelMark';
 
 type SubmitState = 'idle' | 'submitting' | 'success' | 'error';
 
 export function ContactSection() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   const serviceOptions = [
     t('Pengembangan Web & Aplikasi Bisnis', 'Web & Business Application Development'),
@@ -24,12 +25,22 @@ export function ContactSection() {
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<SubmitState>('idle');
   const [feedback, setFeedback] = useState<string>('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [telegramUrl, setTelegramUrl] = useState<string>(BRAND.telegramUrl);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus('submitting');
     setFeedback('');
+
+    const check = validateContactInput({ name, contact, message }, locale);
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setStatus('error');
+      return;
+    }
+
+    setFieldErrors({});
+    setStatus('submitting');
 
     const fallbackLink = buildTelegramDeepLink({ name, contact, service, message });
 
@@ -117,6 +128,7 @@ export function ContactSection() {
           <div className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
+              noValidate
               className="card-elevated p-6 sm:p-8"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -133,10 +145,17 @@ export function ContactSection() {
                     required
                     minLength={2}
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: '' }));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.name)}
                     placeholder={t('Contoh: Budi —  Toko Sumber Makmur', 'e.g. Budi —  Sumber Makmur Retail')}
                     className="w-full px-3.5 py-2.5 rounded-md border border-(--border-subtle) bg-(--bg-canvas) text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--brand-royal) focus:outline-none transition-colors"
                   />
+                  {fieldErrors.name ? (
+                    <p className="mt-1 text-[11px] text-(--status-danger-fg)">{fieldErrors.name}</p>
+                  ) : null}
                 </div>
 
                 <div>
@@ -152,10 +171,17 @@ export function ContactSection() {
                     required
                     minLength={3}
                     value={contact}
-                    onChange={(e) => setContact(e.target.value)}
+                    onChange={(e) => {
+                      setContact(e.target.value);
+                      if (fieldErrors.contact) setFieldErrors((prev) => ({ ...prev, contact: '' }));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.contact)}
                     placeholder={t('@username atau 0812xxxx', '@username or email')}
                     className="w-full px-3.5 py-2.5 rounded-md border border-(--border-subtle) bg-(--bg-canvas) text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--brand-royal) focus:outline-none transition-colors"
                   />
+                  {fieldErrors.contact ? (
+                    <p className="mt-1 text-[11px] text-(--status-danger-fg)">{fieldErrors.contact}</p>
+                  ) : null}
                 </div>
               </div>
 
@@ -193,13 +219,20 @@ export function ContactSection() {
                   minLength={5}
                   rows={4}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    if (fieldErrors.message) setFieldErrors((prev) => ({ ...prev, message: '' }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.message)}
                   placeholder={t(
                     'Ceritakan alur kerja saat ini, kendala utama, dan target waktu jika ada.',
                     'Share your current workflow, main bottlenecks, and target timeline if any.',
                   )}
                   className="w-full px-3.5 py-2.5 rounded-md border border-(--border-subtle) bg-(--bg-canvas) text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--brand-royal) focus:outline-none transition-colors resize-y"
                 />
+                {fieldErrors.message ? (
+                  <p className="mt-1 text-[11px] text-(--status-danger-fg)">{fieldErrors.message}</p>
+                ) : null}
               </div>
 
               <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

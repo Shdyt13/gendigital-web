@@ -3,11 +3,13 @@ import { motion } from 'motion/react';
 import { Loader2, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { useAdminPromos, useMediaMutations, usePromoMutations } from '@/lib/adminQueries';
 import { useI18n } from '@/lib/i18n';
+import { IMAGE_ACCEPT_ATTR, validateImageFile, validatePromoInput } from '@/lib/validation';
 import type { Promo, PromoInput } from '@/lib/types';
 import { BRAND } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { SlideModal } from '@/components/admin/SlideModal';
 import { EmptyState, ErrorState } from '@/components/ui/StateBlocks';
+import { ValidationAlert } from '@/components/ui/ValidationAlert';
 
 const EMPTY_FORM: PromoInput = {
   title: '',
@@ -20,7 +22,7 @@ const EMPTY_FORM: PromoInput = {
 };
 
 export function AdminPromosPage() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const promosQuery = useAdminPromos();
   const { create, update, remove } = usePromoMutations();
   const { upload } = useMediaMutations();
@@ -28,10 +30,12 @@ export function AdminPromosPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Promo | null>(null);
   const [form, setForm] = useState<PromoInput>(EMPTY_FORM);
+  const [formErrors, setFormErrors] = useState<string[]>([]);
 
   function openCreate() {
     setEditing(null);
     setForm(EMPTY_FORM);
+    setFormErrors([]);
     setModalOpen(true);
   }
 
@@ -46,23 +50,52 @@ export function AdminPromosPage() {
       end_date: promo.end_date,
       is_active: promo.is_active,
     });
+    setFormErrors([]);
     setModalOpen(true);
   }
 
   async function handleBannerUpload(file: File | undefined) {
     if (!file) return;
-    const uploaded = await upload.mutateAsync(file);
-    setForm((prev) => ({ ...prev, banner_url: uploaded.url }));
+    setFormErrors([]);
+    const check = validateImageFile(file, locale);
+    if (!check.valid) {
+      setFormErrors(check.errors);
+      return;
+    }
+    try {
+      const uploaded = await upload.mutateAsync(file);
+      setForm((prev) => ({ ...prev, banner_url: uploaded.url }));
+    } catch (err) {
+      setFormErrors([
+        err instanceof Error
+          ? err.message
+          : t('Gagal mengunggah banner promo.', 'Failed to upload promo banner.'),
+      ]);
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (editing) {
-      await update.mutateAsync({ id: editing.id, input: form });
-    } else {
-      await create.mutateAsync(form);
+    setFormErrors([]);
+    const check = validatePromoInput(form, locale);
+    if (!check.valid) {
+      setFormErrors(check.errors);
+      return;
     }
-    setModalOpen(false);
+    try {
+      if (editing) {
+        await update.mutateAsync({ id: editing.id, input: form });
+      } else {
+        await create.mutateAsync(form);
+      }
+      setModalOpen(false);
+    } catch (err) {
+      setFormErrors([
+        err instanceof Error
+          ? err.message
+          : t('Gagal menyimpan promo.', 'Failed to save promo.'),
+      ]);
+    }
   }
 
   function handleToggleActive(promo: Promo) {
@@ -323,7 +356,12 @@ export function AdminPromosPage() {
         subtitle={t('Promo aktif tampil otomatis sesuai tanggal WIB.', 'Active promos display automatically based on WIB dates.')}
         onClose={() => setModalOpen(false)}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <ValidationAlert
+            variant="error"
+            messages={formErrors}
+            onDismiss={() => setFormErrors([])}
+          />
           <div>
             <label className="block text-xs font-medium text-(--text-primary) mb-1">
               {t('Judul Promo', 'Promo Title')}
@@ -367,12 +405,21 @@ export function AdminPromosPage() {
                 Upload
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={IMAGE_ACCEPT_ATTR}
                   className="hidden"
-                  onChange={(e) => handleBannerUpload(e.target.files?.[0])}
+                  onChange={(e) => {
+                    void handleBannerUpload(e.target.files?.[0]);
+                    e.currentTarget.value = '';
+                  }}
                 />
               </label>
             </div>
+            <p className="mt-1.5 text-[11px] text-(--text-muted)">
+              {t(
+                'Rekomendasi rasio: 4:3 atau 16:10 (1200×900 px / 1200×750 px) · Format: PNG, JPG, WEBP, GIF, AVIF.',
+                'Recommended ratio: 4:3 or 16:10 (1200×900 px / 1200×750 px) · Formats: PNG, JPG, WEBP, GIF, AVIF.',
+              )}
+            </p>
           </div>
 
           <div>

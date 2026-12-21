@@ -33,7 +33,7 @@ export function ProjectVisual({ project, compact = false, className }: ProjectVi
       <div
         className={cn(
           'w-full overflow-hidden rounded-xl border border-(--border-subtle) bg-[#0B1221]',
-          compact ? 'aspect-16/9' : 'aspect-[16/10]',
+          compact ? 'aspect-16/9' : 'aspect-16/10',
           className,
         )}
       >
@@ -56,7 +56,7 @@ export function ProjectVisual({ project, compact = false, className }: ProjectVi
     <div
       className={cn(
         'w-full overflow-hidden rounded-xl border border-white/10 bg-[#0B1221] relative flex flex-col justify-between select-none',
-        compact ? 'h-32 sm:h-36 p-4' : 'aspect-[16/10] p-5',
+        compact ? 'h-32 sm:h-36 p-4' : 'aspect-16/10 p-5',
         className,
       )}
     >

@@ -194,7 +194,7 @@ async function handleProjectDetail(slug: string, env: Env): Promise<Response> {
 
   return jsonResponse({
     data: {
-      ...mapProjectRow(row),
+      project: mapProjectRow(row),
       roadmaps: roadmapsRes.results ?? [],
     },
   });
@@ -274,8 +274,12 @@ async function handleContact(req: Request, env: Env): Promise<Response> {
 
   return jsonResponse({
     ok: true,
+    telegram_url: telegramRedirectUrl,
     telegram_redirect_url: telegramRedirectUrl,
     delivered_to_bot: deliveredToBot,
+    message: deliveredToBot
+      ? 'Pesan Anda telah diteruskan ke tim Gendigital.id. Anda juga dapat melanjutkan chat langsung di Telegram.'
+      : 'Ringkasan pesan telah disiapkan. Klik tombol Telegram untuk langsung mengirim ke tim Gendigital.id.',
   });
 }
 
@@ -375,6 +379,9 @@ async function handleAdminRoutes(req: Request, url: URL, env: Env): Promise<Resp
     if (!body?.title || !body?.description || !body?.start_date || !body?.end_date) {
       return jsonError(400, 'VALIDATION_ERROR', 'Judul, deskripsi, tanggal mulai, dan tanggal akhir wajib diisi.');
     }
+    if (String(body.end_date).trim() < String(body.start_date).trim()) {
+      return jsonError(400, 'VALIDATION_ERROR', 'Tanggal berakhir tidak boleh lebih awal dari tanggal mulai.');
+    }
     const res = await env.DB.prepare(
       `INSERT INTO promos (title, description, banner_url, cta_link, start_date, end_date, is_active)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
@@ -400,6 +407,9 @@ async function handleAdminRoutes(req: Request, url: URL, env: Env): Promise<Resp
       const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
       if (!body?.title || !body?.description || !body?.start_date || !body?.end_date) {
         return jsonError(400, 'VALIDATION_ERROR', 'Data promo tidak lengkap.');
+      }
+      if (String(body.end_date).trim() < String(body.start_date).trim()) {
+        return jsonError(400, 'VALIDATION_ERROR', 'Tanggal berakhir tidak boleh lebih awal dari tanggal mulai.');
       }
       const res = await env.DB.prepare(
         `UPDATE promos

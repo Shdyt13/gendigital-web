@@ -2,11 +2,13 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Loader2, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import { useAdminProjects, useMediaMutations, useProjectMutations } from '@/lib/adminQueries';
 import { useI18n } from '@/lib/i18n';
+import { IMAGE_ACCEPT_ATTR, validateImageFile, validateProjectInput } from '@/lib/validation';
 import type { Project, ProjectInput, ProjectStatus } from '@/lib/types';
 import { slugify } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SlideModal } from '@/components/admin/SlideModal';
 import { EmptyState, ErrorState } from '@/components/ui/StateBlocks';
+import { ValidationAlert } from '@/components/ui/ValidationAlert';
 
 const EMPTY_FORM: ProjectInput = {
   title: '',
@@ -20,7 +22,7 @@ const EMPTY_FORM: ProjectInput = {
 };
 
 export function AdminProjectsPage() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const projectsQuery = useAdminProjects();
   const { create, update, remove } = useProjectMutations();
   const { upload } = useMediaMutations();
@@ -32,6 +34,7 @@ export function AdminProjectsPage() {
   const [form, setForm] = useState<ProjectInput>(EMPTY_FORM);
   const [techInput, setTechInput] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
+  const [formErrors, setFormErrors] = useState<string[]>([]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -47,6 +50,7 @@ export function AdminProjectsPage() {
     setForm(EMPTY_FORM);
     setTechInput('');
     setSlugTouched(false);
+    setFormErrors([]);
     setModalOpen(true);
   }
 
@@ -64,6 +68,7 @@ export function AdminProjectsPage() {
     });
     setTechInput('');
     setSlugTouched(true);
+    setFormErrors([]);
     setModalOpen(true);
   }
 
@@ -78,22 +83,50 @@ export function AdminProjectsPage() {
 
   async function handleThumbnailUpload(file: File | undefined) {
     if (!file) return;
-    const uploaded = await upload.mutateAsync(file);
-    setForm((prev) => ({ ...prev, thumbnail_url: uploaded.url }));
+    setFormErrors([]);
+    const check = validateImageFile(file, locale);
+    if (!check.valid) {
+      setFormErrors(check.errors);
+      return;
+    }
+    try {
+      const uploaded = await upload.mutateAsync(file);
+      setForm((prev) => ({ ...prev, thumbnail_url: uploaded.url }));
+    } catch (err) {
+      setFormErrors([
+        err instanceof Error
+          ? err.message
+          : t('Gagal mengunggah thumbnail.', 'Failed to upload thumbnail.'),
+      ]);
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setFormErrors([]);
     const payload: ProjectInput = {
       ...form,
       slug: form.slug?.trim() ? slugify(form.slug) : slugify(form.title),
     };
-    if (editing) {
-      await update.mutateAsync({ id: editing.id, input: payload });
-    } else {
-      await create.mutateAsync(payload);
+    const check = validateProjectInput(payload, locale);
+    if (!check.valid) {
+      setFormErrors(check.errors);
+      return;
     }
-    setModalOpen(false);
+    try {
+      if (editing) {
+        await update.mutateAsync({ id: editing.id, input: payload });
+      } else {
+        await create.mutateAsync(payload);
+      }
+      setModalOpen(false);
+    } catch (err) {
+      setFormErrors([
+        err instanceof Error
+          ? err.message
+          : t('Gagal menyimpan proyek.', 'Failed to save project.'),
+      ]);
+    }
   }
 
   const isSaving = create.isPending || update.isPending;
@@ -314,7 +347,12 @@ export function AdminProjectsPage() {
         subtitle={t('Slug dibuat otomatis dari judul dan dapat disesuaikan.', 'Slug is auto-generated from the title and editable.')}
         onClose={() => setModalOpen(false)}
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <ValidationAlert
+            variant="error"
+            messages={formErrors}
+            onDismiss={() => setFormErrors([])}
+          />
           <div>
             <label className="block text-xs font-medium text-(--text-primary) mb-1">
               {t('Judul Proyek', 'Project Title')}
@@ -462,12 +500,21 @@ export function AdminProjectsPage() {
                 Upload
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={IMAGE_ACCEPT_ATTR}
                   className="hidden"
-                  onChange={(e) => handleThumbnailUpload(e.target.files?.[0])}
+                  onChange={(e) => {
+                    void handleThumbnailUpload(e.target.files?.[0]);
+                    e.currentTarget.value = '';
+                  }}
                 />
               </label>
             </div>
+            <p className="mt-1.5 text-[11px] text-(--text-muted)">
+              {t(
+                'Rekomendasi rasio: 16:10 atau 16:9 (1280×800 px / 1280×720 px) · Format: PNG, JPG, WEBP, GIF, AVIF.',
+                'Recommended ratio: 16:10 or 16:9 (1280×800 px / 1280×720 px) · Formats: PNG, JPG, WEBP, GIF, AVIF.',
+              )}
+            </p>
           </div>
 
           <div>
