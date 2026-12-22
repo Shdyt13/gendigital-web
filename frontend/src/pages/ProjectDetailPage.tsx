@@ -25,7 +25,7 @@ export function ProjectDetailPage() {
         <div className="h-4 w-32 bg-(--bg-surface-muted) rounded-sm" />
         <div className="mt-6 h-10 w-2/3 bg-(--bg-surface-muted) rounded-sm" />
         <div className="mt-4 h-5 w-full bg-(--bg-surface-muted) rounded-sm" />
-        <div className="mt-8 aspect-16/9 w-full bg-(--bg-surface-muted) rounded-lg" />
+        <div className="mt-8 aspect-16/10 w-full bg-(--bg-surface-muted) rounded-xl" />
       </div>
     );
   }
@@ -131,8 +131,8 @@ export function ProjectDetailPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16 space-y-10">
-        {/* Visual Preview (Thumbnail R2 atau Placeholder Arsitektural Gelap #0B1221) */}
-        <ProjectVisual project={project} className="max-h-120" />
+        {/* Visual Preview (Rasio seragam 16:10 tanpa pemotongan tinggi) */}
+        <ProjectVisual project={project} className="aspect-16/10" />
 
         {/* Tech Stack */}
         <section className="card-elevated p-6">

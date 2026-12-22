@@ -32,8 +32,7 @@ export function ProjectVisual({ project, compact = false, className }: ProjectVi
     return (
       <div
         className={cn(
-          'w-full overflow-hidden rounded-xl border border-(--border-subtle) bg-[#0B1221]',
-          compact ? 'aspect-16/9' : 'aspect-16/10',
+          'w-full overflow-hidden rounded-xl border border-(--border-subtle) bg-[#0B1221] aspect-16/10',
           className,
         )}
       >
