@@ -17,6 +17,7 @@ export function AdminMediaPage() {
   const mediaQuery = useAdminMedia();
   const { upload, remove } = useMediaMutations();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [deletingKey, setDeletingKey] = useState<string | null>(null);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
 
@@ -66,16 +67,22 @@ export function AdminMediaPage() {
           </h1>
         </div>
 
-        <label className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-(--brand-royal) text-white text-xs font-medium hover:bg-(--brand-royal-hover) transition-colors cursor-pointer">
+        <label
+          aria-busy={upload.isPending || undefined}
+          className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-(--brand-royal) text-white text-xs font-medium hover:bg-(--brand-royal-hover) transition-colors ${upload.isPending ? 'opacity-70 cursor-not-allowed pointer-events-none' : 'cursor-pointer'}`}
+        >
           {upload.isPending ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <Upload className="w-4 h-4" />
           )}
-          {t('Unggah Gambar (Maks 5 MB)', 'Upload Image (Max 5 MB)')}
+          {upload.isPending
+            ? t('Mengunggah...', 'Uploading...')
+            : t('Unggah Gambar (Maks 5 MB)', 'Upload Image (Max 5 MB)')}
           <input
             type="file"
             accept={IMAGE_ACCEPT_ATTR}
+            disabled={upload.isPending}
             className="hidden"
             onChange={(e) => {
               void handleUpload(e.target.files?.[0]);
@@ -167,15 +174,27 @@ export function AdminMediaPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      if (window.confirm(t('Hapus file ini dari R2?', 'Delete this file from R2?'))) {
-                        remove.mutate(item.key);
+                    disabled={deletingKey === item.key}
+                    aria-busy={deletingKey === item.key || undefined}
+                    onClick={async () => {
+                      if (!window.confirm(t('Hapus file ini dari R2?', 'Delete this file from R2?'))) {
+                        return;
+                      }
+                      setDeletingKey(item.key);
+                      try {
+                        await remove.mutateAsync(item.key);
+                      } finally {
+                        setDeletingKey(null);
                       }
                     }}
-                    className="p-1.5 rounded-sm border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) cursor-pointer"
+                    className="p-1.5 rounded-sm border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     aria-label={t('Hapus file', 'Delete file')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    {deletingKey === item.key ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="w-3.5 h-3.5" />
+                    )}
                   </button>
                 </div>
               </div>

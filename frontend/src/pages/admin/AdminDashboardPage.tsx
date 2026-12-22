@@ -47,6 +47,7 @@ export function AdminDashboardPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | ProjectStatus>('all');
   const [dragActive, setDragActive] = useState(false);
+  const [deletingKey, setDeletingKey] = useState<string | null>(null);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
 
@@ -334,18 +335,30 @@ export function AdminDashboardPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
+                      disabled={deletingKey === `${row.kind}-${row.id}`}
+                      aria-busy={deletingKey === `${row.kind}-${row.id}` || undefined}
+                      onClick={async () => {
                         if (!window.confirm(t('Hapus item ini?', 'Delete this item?'))) return;
-                        if (row.kind === 'promo') {
-                          promoMutations.remove.mutate(row.id);
-                        } else {
-                          projectMutations.remove.mutate(row.id);
+                        const rowKey = `${row.kind}-${row.id}`;
+                        setDeletingKey(rowKey);
+                        try {
+                          if (row.kind === 'promo') {
+                            await promoMutations.remove.mutateAsync(row.id);
+                          } else {
+                            await projectMutations.remove.mutateAsync(row.id);
+                          }
+                        } finally {
+                          setDeletingKey(null);
                         }
                       }}
-                      className="p-2 rounded-md border border-(--border-subtle) text-(--text-secondary) hover:text-(--status-danger-fg) cursor-pointer"
+                      className="p-2 rounded-md border border-(--border-subtle) text-(--text-secondary) hover:text-(--status-danger-fg) disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                       aria-label={t('Hapus item', 'Delete item')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      {deletingKey === `${row.kind}-${row.id}` ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -453,18 +466,30 @@ export function AdminDashboardPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
+                          disabled={deletingKey === `${row.kind}-${row.id}`}
+                          aria-busy={deletingKey === `${row.kind}-${row.id}` || undefined}
+                          onClick={async () => {
                             if (!window.confirm(t('Hapus item ini?', 'Delete this item?'))) return;
-                            if (row.kind === 'promo') {
-                              promoMutations.remove.mutate(row.id);
-                            } else {
-                              projectMutations.remove.mutate(row.id);
+                            const rowKey = `${row.kind}-${row.id}`;
+                            setDeletingKey(rowKey);
+                            try {
+                              if (row.kind === 'promo') {
+                                await promoMutations.remove.mutateAsync(row.id);
+                              } else {
+                                await projectMutations.remove.mutateAsync(row.id);
+                              }
+                            } finally {
+                              setDeletingKey(null);
                             }
                           }}
-                          className="p-1.5 rounded-sm text-(--text-secondary) hover:text-(--status-danger-fg) hover:bg-(--status-danger-bg) cursor-pointer"
+                          className="p-1.5 rounded-sm text-(--text-secondary) hover:text-(--status-danger-fg) hover:bg-(--status-danger-bg) disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                           aria-label={t('Hapus item', 'Delete item')}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {deletingKey === `${row.kind}-${row.id}` ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </td>

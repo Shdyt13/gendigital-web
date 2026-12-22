@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { SlideModal } from '@/components/admin/SlideModal';
 import { EmptyState, ErrorState } from '@/components/ui/StateBlocks';
 import { ValidationAlert } from '@/components/ui/ValidationAlert';
+import { LoadingButton } from '@/components/ui/LoadingButton';
 
 const EMPTY_FORM: PromoInput = {
   title: '',
@@ -31,6 +32,8 @@ export function AdminPromosPage() {
   const [editing, setEditing] = useState<Promo | null>(null);
   const [form, setForm] = useState<PromoInput>(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
 
   function openCreate() {
     setEditing(null);
@@ -98,19 +101,25 @@ export function AdminPromosPage() {
     }
   }
 
-  function handleToggleActive(promo: Promo) {
-    update.mutate({
-      id: promo.id,
-      input: {
-        title: promo.title,
-        description: promo.description,
-        banner_url: promo.banner_url,
-        cta_link: promo.cta_link,
-        start_date: promo.start_date,
-        end_date: promo.end_date,
-        is_active: promo.is_active === 1 ? 0 : 1,
-      },
-    });
+  async function handleToggleActive(promo: Promo) {
+    if (togglingId === promo.id) return;
+    setTogglingId(promo.id);
+    try {
+      await update.mutateAsync({
+        id: promo.id,
+        input: {
+          title: promo.title,
+          description: promo.description,
+          banner_url: promo.banner_url,
+          cta_link: promo.cta_link,
+          start_date: promo.start_date,
+          end_date: promo.end_date,
+          is_active: promo.is_active === 1 ? 0 : 1,
+        },
+      });
+    } finally {
+      setTogglingId(null);
+    }
   }
 
   const isSaving = create.isPending || update.isPending;
@@ -234,15 +243,25 @@ export function AdminPromosPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          if (window.confirm(t('Hapus promo ini?', 'Delete this promo?'))) {
-                            remove.mutate(promo.id);
+                        disabled={deletingId === promo.id}
+                        aria-busy={deletingId === promo.id || undefined}
+                        onClick={async () => {
+                          if (!window.confirm(t('Hapus promo ini?', 'Delete this promo?'))) return;
+                          setDeletingId(promo.id);
+                          try {
+                            await remove.mutateAsync(promo.id);
+                          } finally {
+                            setDeletingId(null);
                           }
                         }}
-                        className="p-1.5 rounded-md border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) cursor-pointer"
+                        className="p-1.5 rounded-md border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         aria-label={t('Hapus promo', 'Delete promo')}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        {deletingId === promo.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -329,15 +348,25 @@ export function AdminPromosPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            if (window.confirm(t('Hapus promo ini?', 'Delete this promo?'))) {
-                              remove.mutate(promo.id);
+                          disabled={deletingId === promo.id}
+                          aria-busy={deletingId === promo.id || undefined}
+                          onClick={async () => {
+                            if (!window.confirm(t('Hapus promo ini?', 'Delete this promo?'))) return;
+                            setDeletingId(promo.id);
+                            try {
+                              await remove.mutateAsync(promo.id);
+                            } finally {
+                              setDeletingId(null);
                             }
                           }}
-                          className="p-1.5 rounded-sm border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) cursor-pointer"
+                          className="p-1.5 rounded-sm border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                           aria-label={t('Hapus promo', 'Delete promo')}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {deletingId === promo.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </td>
@@ -400,9 +429,12 @@ export function AdminPromosPage() {
                 placeholder="/media/uploads/banner.webp"
                 className="flex-1 px-3 py-2 rounded-md border border-(--border-subtle) font-mono text-xs focus:border-(--brand-royal) focus:outline-none"
               />
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-(--border-strong) bg-(--bg-subtle) text-xs font-medium cursor-pointer hover:border-(--brand-royal)">
+              <label
+                aria-busy={upload.isPending || undefined}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-(--border-strong) bg-(--bg-subtle) text-xs font-medium hover:border-(--brand-royal) shrink-0 ${upload.isPending ? 'opacity-65 pointer-events-none' : 'cursor-pointer'}`}
+              >
                 {upload.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                Upload
+                {upload.isPending ? t('Mengunggah...', 'Uploading...') : 'Upload'}
                 <input
                   type="file"
                   accept={IMAGE_ACCEPT_ATTR}
@@ -480,14 +512,14 @@ export function AdminPromosPage() {
             >
               {t('Batal', 'Cancel')}
             </button>
-            <button
+            <LoadingButton
               type="submit"
-              disabled={isSaving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-(--brand-royal) text-white text-xs font-medium hover:bg-(--brand-royal-hover) disabled:opacity-60 cursor-pointer"
+              loading={isSaving}
+              loadingText={t('Menyimpan...', 'Saving...')}
+              className="px-4 py-2 rounded-md bg-(--brand-royal) text-white text-xs font-medium hover:bg-(--brand-royal-hover)"
             >
-              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
               {editing ? t('Simpan Perubahan', 'Save Changes') : t('Simpan Promo', 'Create Promo')}
-            </button>
+            </LoadingButton>
           </div>
         </form>
       </SlideModal>

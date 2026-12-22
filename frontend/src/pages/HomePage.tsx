@@ -33,19 +33,19 @@ import { ContactSection } from '@/components/sections/ContactSection';
 
 const GendigitalCanvas3D = lazy(() => import('@/components/sections/GendigitalCanvas3D'));
 
-const CORE_TECH = [
-  { name: 'Rust', icon: Cpu },
-  { name: 'Cloudflare', icon: Cloud },
-  { name: 'Python', icon: Terminal },
-  { name: 'React / Next.js', icon: Code2 },
-  { name: 'OpenCV', icon: Eye },
-];
-
 export function HomePage() {
   const { locale, t } = useI18n();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const projectsQuery = usePublicProjects();
+
+  const coreTechnologies = [
+    { name: t('Web & Aplikasi', 'Web & Mobile Apps'), icon: Code2 },
+    { name: 'AI & Computer Vision', icon: Eye },
+    { name: t('Cloud & Backend', 'Cloud & Backend'), icon: Cloud },
+    { name: t('Otomasi Sistem', 'System Automation'), icon: Cpu },
+    { name: t('Integrasi Data & API', 'Data & API Integration'), icon: Terminal },
+  ];
 
   const services = [
     {
@@ -66,10 +66,10 @@ export function HomePage() {
     },
     {
       icon: Cpu,
-      title: t('Sistem Rust', 'Rust Systems'),
+      title: t('Cloud & Backend', 'Cloud & Backend'),
       desc: t(
-        'Backend Edge berkecepatan tinggi berbasis Rust & Cloudflare Workers dengan biaya operasional sangat rendah.',
-        'High-throughput Rust & Cloudflare Edge backends engineered for reliability and minimal cost.',
+        'Arsitektur server modern dan infrastruktur cloud berperforma tinggi dengan biaya operasional yang efisien.',
+        'Modern server architectures and high-performance cloud infrastructure built for reliability and lean operating cost.',
       ),
     },
     {
@@ -89,8 +89,8 @@ export function HomePage() {
         'What types of projects does Gendigital.id build?',
       ),
       a: t(
-        'Kami mengerjakan pengembangan website & aplikasi bisnis (POS, inventaris, portal reservasi), sistem AI/Computer Vision untuk operasional, backend Rust di Cloudflare Edge, serta otomasi bot Telegram/WhatsApp.',
-        'We build web and business applications (POS, inventory, booking portals), applied AI/Computer Vision systems, Rust backends on Cloudflare Edge, and Telegram/WhatsApp workflow automation.',
+        'Kami mengerjakan pengembangan website & aplikasi bisnis (POS, inventaris, portal reservasi), sistem AI/Computer Vision untuk operasional, arsitektur cloud & backend, serta otomasi bot Telegram/WhatsApp.',
+        'We build web and business applications (POS, inventory, booking portals), applied AI/Computer Vision systems, scalable cloud & backend architectures, and Telegram/WhatsApp workflow automation.',
       ),
     },
     {
@@ -99,8 +99,8 @@ export function HomePage() {
         'Are your services suitable for SMEs and growing businesses?',
       ),
       a: t(
-        'Ya. Kami merancang arsitektur yang hemat biaya bulanan (termasuk pemanfaatan Cloudflare Edge Free Tier) agar UMKM dan pemilik usaha bisa mulai bertransformasi digital tanpa beban biaya server mahal.',
-        'Yes. We architect lean systems— leveraging Cloudflare Edge— so SMEs and startups can digitalize operations without heavy monthly server bills.',
+        'Ya. Kami merancang arsitektur aplikasi yang hemat biaya operasional agar UMKM dan pemilik usaha bisa mulai bertransformasi digital tanpa beban biaya server yang mahal.',
+        'Yes. We architect lean, cost-efficient systems so SMEs and startups can digitalize operations without heavy monthly server bills.',
       ),
     },
     {
@@ -109,8 +109,8 @@ export function HomePage() {
         'How can I track my project development progress?',
       ),
       a: t(
-        'Setiap proyek berjalan memiliki milestone dan persentase progres transparan di halaman Roadmap yang diperbarui secara real-time oleh tim teknis kami.',
-        'Every active build includes transparent milestones and completion percentages published on our Roadmap page and updated in real time.',
+        'Setiap proyek berjalan memiliki tahapan milestone yang jelas dan laporan progres berkala langsung bersama tim teknis kami hingga serah terima.',
+        'Every active project includes clear development milestones and regular progress updates directly with our engineering team through delivery.',
       ),
     },
     {
@@ -145,7 +145,7 @@ export function HomePage() {
             <div className="lg:col-span-7 order-2 lg:order-1 text-center lg:text-left">
               <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#1E6BFF]/25 bg-[#1E6BFF]/8 text-xs font-semibold text-(--brand-royal)">
                 <PixelMark mode="light" className="w-3 h-3" />
-                {t('Agensi Digital Berbasis Rust & Edge', 'Rust & Edge Digital Studio')}
+                {t('Partner Solusi Aplikasi & Teknologi Digital', 'Digital Solutions & Technology Partner')}
               </span>
 
               <h1 className="mt-4 sm:mt-5 font-display text-3xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.08] tracking-[-0.035em] text-(--brand-navy)">
@@ -184,7 +184,7 @@ export function HomePage() {
                   {t('TEKNOLOGI UTAMA', 'CORE TECHNOLOGIES')}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2.5">
-                  {CORE_TECH.map((item) => {
+                  {coreTechnologies.map((item) => {
                     const Icon = item.icon;
                     return (
                       <span

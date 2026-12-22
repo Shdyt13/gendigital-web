@@ -3,15 +3,19 @@ import { Link } from 'react-router-dom';
 import { BRAND, buildTelegramDeepLink } from '@/lib/constants';
 import { useI18n } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
+import { LoadingButton } from '@/components/ui/LoadingButton';
 
 export function Footer() {
   const { t } = useI18n();
   const { theme } = useTheme();
   const [quickNote, setQuickNote] = useState('');
+  const [sending, setSending] = useState(false);
   const year = new Date().getFullYear();
 
   function handleQuickSubmit(e: FormEvent) {
     e.preventDefault();
+    if (sending) return;
+    setSending(true);
     const link = buildTelegramDeepLink({
       message:
         quickNote.trim() ||
@@ -19,6 +23,7 @@ export function Footer() {
     });
     window.open(link, '_blank', 'noopener,noreferrer');
     setQuickNote('');
+    window.setTimeout(() => setSending(false), 500);
   }
 
   return (
@@ -84,8 +89,8 @@ export function Footer() {
             />
             <p className="mt-2 max-w-sm text-xs leading-relaxed text-(--text-secondary)">
               {t(
-                'Solusi aplikasi digital berbasis Rust, React, dan AI/Computer Vision untuk UMKM, bisnis, dan tim operasional di Indonesia.',
-                'Digital applications built with Rust, React, and AI/Computer Vision for SMEs and operational teams.',
+                'Solusi aplikasi digital, sistem informasi, AI/Computer Vision, dan otomasi untuk UMKM, bisnis, dan tim operasional di Indonesia.',
+                'Digital applications, business systems, AI/Computer Vision, and automation for SMEs and operational teams.',
               )}
             </p>
             <form onSubmit={handleQuickSubmit} className="mt-3 flex max-w-sm gap-2">
@@ -96,12 +101,14 @@ export function Footer() {
                 placeholder={t('Tulis kebutuhan singkat Anda...', 'Write a quick project note...')}
                 className="flex-1 min-w-0 px-3.5 py-1.5 rounded-full border border-(--border-strong) bg-(--bg-surface) text-xs text-(--text-primary) placeholder:text-(--text-muted) focus:border-(--brand-royal) focus:outline-none"
               />
-              <button
+              <LoadingButton
                 type="submit"
-                className="px-4 py-1.5 rounded-full bg-(--brand-royal) text-white text-xs font-semibold hover:bg-(--brand-royal-hover) transition-colors cursor-pointer shrink-0"
+                loading={sending}
+                loadingText={t('Membuka...', 'Opening...')}
+                className="px-4 py-1.5 rounded-full bg-(--brand-royal) text-white text-xs font-semibold hover:bg-(--brand-royal-hover) shrink-0"
               >
                 {t('Kirim', 'Send')}
-              </button>
+              </LoadingButton>
             </form>
           </div>
 

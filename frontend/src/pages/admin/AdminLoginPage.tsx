@@ -6,6 +6,7 @@ import { useI18n } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { LoadingButton } from '@/components/ui/LoadingButton';
 
 export function AdminLoginPage() {
   const { t } = useI18n();
@@ -18,6 +19,7 @@ export function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const from =
@@ -30,8 +32,9 @@ export function AdminLoginPage() {
     return <Navigate to={from} replace />;
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
 
     if (!username.trim() || !password) {
@@ -44,8 +47,12 @@ export function AdminLoginPage() {
       return;
     }
 
+    setSubmitting(true);
+    await new Promise((resolve) => setTimeout(resolve, 260));
+
     const ok = login(username, password, remember);
     if (!ok) {
+      setSubmitting(false);
       setError(
         t(
           'Username atau password tidak sesuai. Periksa kembali kredensial Anda.',
@@ -192,12 +199,14 @@ export function AdminLoginPage() {
               <span>{t('Ingat sesi di perangkat ini', 'Keep me signed in on this device')}</span>
             </label>
 
-            <button
+            <LoadingButton
               type="submit"
-              className="w-full py-2.5 px-4 rounded-full bg-(--brand-royal) text-white text-sm font-semibold hover:bg-(--brand-royal-hover) transition-colors cursor-pointer"
+              loading={submitting}
+              loadingText={t('Memverifikasi...', 'Signing in...')}
+              className="w-full py-2.5 px-4 rounded-full bg-(--brand-royal) text-white text-sm font-semibold hover:bg-(--brand-royal-hover)"
             >
               {t('Masuk ke Dashboard Admin', 'Sign In to Admin Dashboard')}
-            </button>
+            </LoadingButton>
           </form>
 
           <div className="mt-6 pt-4 border-t border-(--border-subtle) text-center">

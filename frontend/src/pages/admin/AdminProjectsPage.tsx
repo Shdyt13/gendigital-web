@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SlideModal } from '@/components/admin/SlideModal';
 import { EmptyState, ErrorState } from '@/components/ui/StateBlocks';
 import { ValidationAlert } from '@/components/ui/ValidationAlert';
+import { LoadingButton } from '@/components/ui/LoadingButton';
 
 const EMPTY_FORM: ProjectInput = {
   title: '',
@@ -35,6 +36,7 @@ export function AdminProjectsPage() {
   const [techInput, setTechInput] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -238,22 +240,34 @@ export function AdminProjectsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
+                    disabled={deletingId === project.id}
+                    aria-busy={deletingId === project.id || undefined}
+                    onClick={async () => {
                       if (
-                        window.confirm(
+                        !window.confirm(
                           t(
                             'Hapus proyek ini beserta seluruh roadmap terkait?',
                             'Delete this project and all linked roadmaps?',
                           ),
                         )
                       ) {
-                        remove.mutate(project.id);
+                        return;
+                      }
+                      setDeletingId(project.id);
+                      try {
+                        await remove.mutateAsync(project.id);
+                      } finally {
+                        setDeletingId(null);
                       }
                     }}
-                    className="p-1.5 rounded-md border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) cursor-pointer"
+                    className="p-1.5 rounded-md border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     aria-label={t('Hapus proyek', 'Delete project')}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    {deletingId === project.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="w-3.5 h-3.5" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -314,22 +328,34 @@ export function AdminProjectsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
+                        disabled={deletingId === project.id}
+                        aria-busy={deletingId === project.id || undefined}
+                        onClick={async () => {
                           if (
-                            window.confirm(
+                            !window.confirm(
                               t(
                                 'Hapus proyek ini beserta seluruh roadmap terkait?',
                                 'Delete this project and all linked roadmaps?',
                               ),
                             )
                           ) {
-                            remove.mutate(project.id);
+                            return;
+                          }
+                          setDeletingId(project.id);
+                          try {
+                            await remove.mutateAsync(project.id);
+                          } finally {
+                            setDeletingId(null);
                           }
                         }}
-                        className="p-1.5 rounded-sm border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) cursor-pointer"
+                        className="p-1.5 rounded-sm border border-(--border-subtle) text-(--text-secondary) hover:border-(--status-danger-fg) hover:text-(--status-danger-fg) disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         aria-label={t('Hapus proyek', 'Delete project')}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        {deletingId === project.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
                       </button>
                     </div>
                   </td>
@@ -495,9 +521,12 @@ export function AdminProjectsPage() {
                 placeholder="/media/uploads/project-thumb.webp"
                 className="flex-1 px-3 py-2 rounded-md border border-(--border-subtle) font-mono text-xs focus:border-(--brand-royal) focus:outline-none"
               />
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-(--border-strong) bg-(--bg-subtle) text-xs font-medium cursor-pointer hover:border-(--brand-royal)">
+              <label
+                aria-busy={upload.isPending || undefined}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-(--border-strong) bg-(--bg-subtle) text-xs font-medium hover:border-(--brand-royal) shrink-0 ${upload.isPending ? 'opacity-65 pointer-events-none' : 'cursor-pointer'}`}
+              >
                 {upload.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                Upload
+                {upload.isPending ? t('Mengunggah...', 'Uploading...') : 'Upload'}
                 <input
                   type="file"
                   accept={IMAGE_ACCEPT_ATTR}
@@ -538,14 +567,14 @@ export function AdminProjectsPage() {
             >
               {t('Batal', 'Cancel')}
             </button>
-            <button
+            <LoadingButton
               type="submit"
-              disabled={isSaving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-(--brand-royal) text-white text-xs font-medium hover:bg-(--brand-royal-hover) disabled:opacity-60 cursor-pointer"
+              loading={isSaving}
+              loadingText={t('Menyimpan...', 'Saving...')}
+              className="px-4 py-2 rounded-md bg-(--brand-royal) text-white text-xs font-medium hover:bg-(--brand-royal-hover)"
             >
-              {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
               {editing ? t('Simpan Perubahan', 'Save Changes') : t('Simpan Proyek', 'Create Project')}
-            </button>
+            </LoadingButton>
           </div>
         </form>
       </SlideModal>
