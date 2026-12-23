@@ -7,6 +7,8 @@ import { ProjectsPage } from '@/pages/ProjectsPage';
 import { ProjectDetailPage } from '@/pages/ProjectDetailPage';
 import { PromosPage } from '@/pages/PromosPage';
 import { AboutPage } from '@/pages/AboutPage';
+import { TermsOfServicePage } from '@/pages/TermsOfServicePage';
+import { PrivacyPolicyPage } from '@/pages/PrivacyPolicyPage';
 
 const AdminLayout = lazy(() =>
   import('@/components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })),
@@ -72,6 +74,8 @@ export default function App() {
         <Route path="/projects/:slug" element={<ProjectDetailPage />} />
         <Route path="/promos" element={<PromosPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/roadmap" element={<Navigate to="/projects" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

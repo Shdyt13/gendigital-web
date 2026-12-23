@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowUpRight, GitBranch } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import { useI18n } from '@/lib/i18n';
+import { DURATION, EASE_OUT, STAGGER_STEP } from '@/lib/motion';
 import {
   getLocalizedProjectSummary,
   isGithubUrl,
@@ -29,20 +30,20 @@ export function ProjectCard({ project, index = 0 }: ProjectCardProps) {
   return (
     <motion.article
       layout="position"
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{
         opacity: 1,
         y: 0,
         transition: {
-          duration: 0.2,
-          delay: Math.min(index, 6) * 0.03,
-          ease: [0.22, 1, 0.36, 1],
+          duration: DURATION.base,
+          delay: Math.min(index, 8) * STAGGER_STEP,
+          ease: EASE_OUT,
         },
       }}
       exit={{
         opacity: 0,
-        y: -4,
-        transition: { duration: 0.12, ease: [0.22, 1, 0.36, 1] },
+        y: -6,
+        transition: { duration: DURATION.fast, ease: EASE_OUT },
       }}
       className="group flex flex-col card-elevated-interactive p-5"
     >

@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
+  ArrowRight,
   ArrowUpRight,
   Bot,
   Cloud,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { usePublicProjects } from '@/lib/queries';
 import { useI18n } from '@/lib/i18n';
+import { DURATION, EASE_OUT, STAGGER_STEP } from '@/lib/motion';
 import {
   getLocalizedProjectSummary,
   isGithubUrl,
@@ -29,6 +31,7 @@ import { SectionDivider } from '@/components/ui/SectionDivider';
 import { ProjectVisual } from '@/components/ui/ProjectVisualPlaceholder';
 import { ProjectCardSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/StateBlocks';
+import { ServiceIllustration, type ServiceIllustrationKind } from '@/components/ui/ServiceIllustrations';
 import { ContactSection } from '@/components/sections/ContactSection';
 
 const GendigitalCanvas3D = lazy(() => import('@/components/sections/GendigitalCanvas3D'));
@@ -40,15 +43,21 @@ export function HomePage() {
   const projectsQuery = usePublicProjects();
 
   const coreTechnologies = [
-    { name: t('Web & Aplikasi', 'Web & Mobile Apps'), icon: Code2 },
+    { name: t('Web & Aplikasi', 'Web & Apps'), icon: Code2 },
     { name: 'AI & Computer Vision', icon: Eye },
     { name: t('Cloud & Backend', 'Cloud & Backend'), icon: Cloud },
-    { name: t('Otomasi Sistem', 'System Automation'), icon: Cpu },
-    { name: t('Integrasi Data & API', 'Data & API Integration'), icon: Terminal },
+    { name: t('Otomasi Sistem', 'Automation'), icon: Cpu },
+    { name: t('Data & API', 'Data & API'), icon: Terminal },
   ];
 
-  const services = [
+  const services: Array<{
+    kind: ServiceIllustrationKind;
+    icon: typeof Layers;
+    title: string;
+    desc: string;
+  }> = [
     {
+      kind: 'web',
       icon: Layers,
       title: 'Web & App',
       desc: t(
@@ -57,6 +66,7 @@ export function HomePage() {
       ),
     },
     {
+      kind: 'ai',
       icon: Eye,
       title: 'AI & CV',
       desc: t(
@@ -65,7 +75,8 @@ export function HomePage() {
       ),
     },
     {
-      icon: Cpu,
+      kind: 'cloud',
+      icon: Cloud,
       title: t('Cloud & Backend', 'Cloud & Backend'),
       desc: t(
         'Arsitektur server modern dan infrastruktur cloud berperforma tinggi dengan biaya operasional yang efisien.',
@@ -73,6 +84,7 @@ export function HomePage() {
       ),
     },
     {
+      kind: 'automation',
       icon: Bot,
       title: t('Otomasi', 'Automation'),
       desc: t(
@@ -174,26 +186,41 @@ export function HomePage() {
                 </a>
               </div>
 
-              {/* Teknologi Utama — Menyatu di bawah tombol CTA Hero dengan garis pembatas biru kontras */}
+              {/* Teknologi Utama — Chip taktil adaptif terang & gelap */}
               <div className="mt-8">
                 <div
                   aria-hidden="true"
-                  className="h-px w-full bg-linear-to-r from-[#1E6BFF]/60 via-[#42B0FF]/35 to-transparent dark:from-[#00A8FF]/60 dark:via-[#1E6BFF]/35 dark:to-transparent mb-5"
+                  className="h-px w-full bg-linear-to-r from-[#1E6BFF]/55 via-[#42B0FF]/30 to-transparent dark:from-[#00A8FF]/55 dark:via-[#1E6BFF]/30 dark:to-transparent mb-5"
                 />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-(--text-muted)">
-                  {t('TEKNOLOGI UTAMA', 'CORE TECHNOLOGIES')}
-                </p>
-                <div className="mt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2.5">
-                  {coreTechnologies.map((item) => {
+                <div className="flex items-center justify-center lg:justify-start gap-2">
+                  <span className="w-1.5 h-1.5 rounded-xs bg-(--brand-royal)" aria-hidden="true" />
+                  <p className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-(--text-muted)">
+                    {t('TEKNOLOGI UTAMA', 'CORE TECHNOLOGIES')}
+                  </p>
+                </div>
+                <div className="mt-3.5 flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-2.5">
+                  {coreTechnologies.map((item, idx) => {
                     const Icon = item.icon;
                     return (
-                      <span
+                      <motion.span
                         key={item.name}
-                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-(--brand-navy)"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                          transition: {
+                            duration: DURATION.base,
+                            delay: idx * STAGGER_STEP,
+                            ease: EASE_OUT,
+                          },
+                        }}
+                        className="group inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl border border-[#1E6BFF]/20 dark:border-[#42B0FF]/20 bg-(--bg-surface)/95 shadow-[0_2px_8px_rgba(11,24,68,0.06)] dark:shadow-[0_2px_10px_rgba(2,6,23,0.45)] text-xs font-semibold text-(--brand-navy) hover:border-(--brand-royal) hover:-translate-y-0.5 transition-all duration-200 ease-out"
                       >
-                        <Icon className="w-3.5 h-3.5 text-(--brand-royal)" strokeWidth={1.75} />
-                        <span>{item.name}</span>
-                      </span>
+                        <span className="w-6 h-6 rounded-lg bg-[#1E6BFF]/10 dark:bg-[#00A8FF]/15 flex items-center justify-center text-(--brand-royal) shrink-0">
+                          <Icon className="w-3.5 h-3.5" strokeWidth={1.85} />
+                        </span>
+                        <span className="whitespace-nowrap">{item.name}</span>
+                      </motion.span>
                     );
                   })}
                 </div>
@@ -267,17 +294,17 @@ export function HomePage() {
                         <motion.article
                           key={project.id}
                           layout="position"
-                          initial={{ opacity: 0, y: 8 }}
+                          initial={{ opacity: 0, y: 10 }}
                           animate={{
                             opacity: 1,
                             y: 0,
                             transition: {
-                              duration: 0.2,
-                              delay: Math.min(idx, 5) * 0.03,
-                              ease: [0.22, 1, 0.36, 1],
+                              duration: DURATION.base,
+                              delay: Math.min(idx, 6) * STAGGER_STEP,
+                              ease: EASE_OUT,
                             },
                           }}
-                          exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
+                          exit={{ opacity: 0, y: -6, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
                           className={cn(
                             'group card-elevated-interactive p-5 flex flex-col justify-between gap-3.5',
                             getBentoSpan(idx),
@@ -384,33 +411,75 @@ export function HomePage() {
       {/* 4. LAYANAN KAMI — 1 layar penuh terpusat di desktop */}
       <section className="py-12 sm:py-16 lg:py-10 lg:min-h-[calc(100svh-4.5rem)] flex flex-col justify-center">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
+          <div className="text-center max-w-2xl mx-auto">
             <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-(--brand-navy)">
               {t('Layanan Kami', 'Our Services')}
             </h2>
             <div className="mt-2.5 mx-auto w-14 h-0.5 bg-(--brand-royal)" />
+            <p className="mt-3 text-sm text-(--text-secondary)">
+              {t(
+                'Solusi teknologi menyeluruh yang dirancang untuk operasional harian yang cepat, aman, dan terukur.',
+                'End-to-end technology solutions built for fast, reliable, and measurable daily operations.',
+              )}
+            </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {services.map((svc) => {
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            {services.map((svc, idx) => {
               const Icon = svc.icon;
               return (
-                <div
+                <motion.article
                   key={svc.title}
-                  className="card-elevated p-6 flex flex-col justify-between"
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{
+                    opacity: 1,
+                    y: 0,
+                    transition: {
+                      duration: DURATION.slow,
+                      delay: idx * STAGGER_STEP,
+                      ease: EASE_OUT,
+                    },
+                  }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  className="group relative overflow-hidden card-elevated-interactive p-5 sm:p-6 flex flex-col justify-between"
                 >
-                  <div className="w-10 h-10 rounded-md border border-[#1E6BFF]/25 bg-[#1E6BFF]/10 flex items-center justify-center text-(--brand-royal)">
-                    <Icon className="w-5 h-5" strokeWidth={1.75} />
-                  </div>
-                  <div className="mt-6">
-                    <h3 className="font-display text-base font-bold tracking-[-0.02em] text-(--brand-navy)">
+                  {/* Aksen gelombang halus di sudut kanan bawah (adaptif terang & gelap) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-[#1E6BFF]/10 dark:bg-[#00A8FF]/14 blur-xl transition-opacity duration-300 group-hover:opacity-100 opacity-75"
+                  />
+
+                  <div className="relative z-10">
+                    {/* Ilustrasi 3D isometric adaptif terang & gelap */}
+                    <div className="h-32 sm:h-36 flex items-center justify-center mb-4 transition-transform duration-300 group-hover:-translate-y-1">
+                      <ServiceIllustration kind={svc.kind} />
+                    </div>
+
+                    {/* Badge ikon */}
+                    <div className="w-10 h-10 rounded-xl border border-[#1E6BFF]/25 bg-[#1E6BFF]/10 flex items-center justify-center text-(--brand-royal)">
+                      <Icon className="w-5 h-5" strokeWidth={1.75} />
+                    </div>
+
+                    {/* Judul & deskripsi */}
+                    <h3 className="mt-4 font-display text-lg font-extrabold tracking-[-0.02em] text-(--brand-navy)">
                       {svc.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-(--text-secondary)">
+                    <p className="mt-2 text-[13px] leading-relaxed text-(--text-secondary)">
                       {svc.desc}
                     </p>
                   </div>
-                </div>
+
+                  {/* Tombol panah bulat menuju konsultasi */}
+                  <div className="relative z-10 mt-6 pt-1">
+                    <a
+                      href="#contact"
+                      aria-label={t(`Konsultasi layanan ${svc.title}`, `Consult about ${svc.title}`)}
+                      className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-(--brand-royal) text-white hover:bg-(--brand-royal-hover) transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                    >
+                      <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                    </a>
+                  </div>
+                </motion.article>
               );
             })}
           </div>
@@ -463,12 +532,12 @@ export function HomePage() {
                           animate={{
                             height: 'auto',
                             opacity: 1,
-                            transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+                            transition: { duration: DURATION.base, ease: EASE_OUT },
                           }}
                           exit={{
                             height: 0,
                             opacity: 0,
-                            transition: { duration: 0.13, ease: [0.22, 1, 0.36, 1] },
+                            transition: { duration: DURATION.fast, ease: EASE_OUT },
                           }}
                           className="overflow-hidden"
                         >

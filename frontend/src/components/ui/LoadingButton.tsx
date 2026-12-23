@@ -1,15 +1,18 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { motion, type HTMLMotionProps } from 'motion/react';
 import { Loader2 } from 'lucide-react';
+import { PRESS_SPRING } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-export interface LoadingButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface LoadingButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
   loading?: boolean;
   loadingText?: string;
   icon?: ReactNode;
+  children?: ReactNode;
 }
 
 /**
- * Tombol aksi dengan loading state terstandar (spinner + aria-busy + anti double-submit).
+ * Tombol aksi dengan loading state terstandar + press physics (scale 0.96 lalu spring balik).
  */
 export function LoadingButton({
   loading = false,
@@ -24,12 +27,14 @@ export function LoadingButton({
   const isDisabled = Boolean(disabled || loading);
 
   return (
-    <button
+    <motion.button
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
+      whileTap={isDisabled ? undefined : { scale: 0.96 }}
+      transition={PRESS_SPRING}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-65 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-1.5 transition-colors duration-200 ease-out disabled:opacity-65 disabled:cursor-not-allowed',
         !isDisabled && 'cursor-pointer',
         className,
       )}
@@ -46,6 +51,6 @@ export function LoadingButton({
           <span>{children}</span>
         </>
       )}
-    </button>
+    </motion.button>
   );
 }

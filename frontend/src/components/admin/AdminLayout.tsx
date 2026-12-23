@@ -145,16 +145,26 @@ export function AdminLayout() {
           <>
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.18 } }}
-              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              animate={{ opacity: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+              exit={{ opacity: 0, transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] } }}
               onClick={() => setSidebarOpen(false)}
               className="fixed inset-0 z-40 bg-black/40 lg:hidden"
             />
             <motion.aside
-              initial={{ x: -240 }}
-              animate={{ x: 0, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
-              exit={{ x: -240, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } }}
-              className="fixed inset-y-0 left-0 z-50 w-60 lg:hidden"
+              initial={{ x: -32, scale: 0.94, opacity: 0 }}
+              animate={{
+                x: 0,
+                scale: 1,
+                opacity: 1,
+                transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+              }}
+              exit={{
+                x: -24,
+                scale: 0.95,
+                opacity: 0,
+                transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+              }}
+              className="fixed inset-y-0 left-0 z-50 w-60 origin-top-left lg:hidden"
             >
               {sidebarContent}
             </motion.aside>

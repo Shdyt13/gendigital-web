@@ -181,9 +181,9 @@ body {
     2px 3px 6px rgba(11, 24, 68, 0.065),
     6px 10px 22px rgba(30, 107, 255, 0.085);
   transition:
-    box-shadow 200ms var(--ease-sharp),
-    border-color 200ms var(--ease-sharp),
-    transform 200ms var(--ease-sharp);
+    box-shadow 240ms var(--ease-sharp),
+    border-color 240ms var(--ease-sharp),
+    transform 240ms var(--ease-sharp);
 }
 
 .card-elevated-interactive:hover {
@@ -211,6 +211,21 @@ body {
     inset 1px 1px 0 rgba(0, 168, 255, 0.24),
     3px 6px 14px rgba(0, 0, 0, 0.5),
     10px 16px 32px rgba(30, 107, 255, 0.22);
+}
+
+/* Tactile Press Physics: scale 0.96 lalu spring balik (220ms) untuk seluruh tombol interaktif */
+button:not(:disabled),
+a[class*="rounded-full"],
+a[class*="rounded-md"] {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+button:not(:disabled):active,
+a[class*="rounded-full"]:active,
+a[class*="rounded-md"]:active {
+  transform: scale(0.96);
 }
 
 /* Focus visible accessible ring */

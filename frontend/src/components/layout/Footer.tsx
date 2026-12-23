@@ -65,6 +65,12 @@ export function Footer() {
           >
             TikTok
           </a>
+          <Link to="/terms" className="hover:text-(--brand-royal) transition-colors">
+            {t('Syarat Layanan', 'Terms')}
+          </Link>
+          <Link to="/privacy" className="hover:text-(--brand-royal) transition-colors">
+            {t('Privasi', 'Privacy')}
+          </Link>
         </div>
 
         <div className="pt-2.5 border-t border-(--border-subtle) text-[11px] text-(--text-muted)">
@@ -179,24 +185,14 @@ export function Footer() {
             </h2>
             <ul className="mt-2 space-y-1.5 text-xs">
               <li>
-                <a
-                  href={BRAND.telegramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-(--brand-royal) transition-colors"
-                >
+                <Link to="/terms" className="hover:text-(--brand-royal) transition-colors">
                   {t('Syarat Layanan', 'Terms of Service')}
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href={BRAND.telegramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-(--brand-royal) transition-colors"
-                >
+                <Link to="/privacy" className="hover:text-(--brand-royal) transition-colors">
                   {t('Kebijakan Privasi', 'Privacy Policy')}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

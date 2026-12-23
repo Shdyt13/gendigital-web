@@ -26,8 +26,8 @@ export function SlideModal({ open, title, subtitle, onClose, children }: SlideMo
         <div className="fixed inset-0 z-50 flex justify-end">
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 0.18 } }}
-            exit={{ opacity: 0, transition: { duration: 0.12 } }}
+            animate={{ opacity: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] } }}
             onClick={onClose}
             className="fixed inset-0 bg-[#020617]/50"
           />
@@ -35,10 +35,20 @@ export function SlideModal({ open, title, subtitle, onClose, children }: SlideMo
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            initial={{ x: '100%' }}
-            animate={{ x: 0, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
-            exit={{ x: '100%', transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } }}
-            className="relative z-10 w-full max-w-xl bg-(--bg-surface) border-l border-(--border-subtle) h-full flex flex-col"
+            initial={{ x: '24%', scale: 0.96, opacity: 0 }}
+            animate={{
+              x: 0,
+              scale: 1,
+              opacity: 1,
+              transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
+            }}
+            exit={{
+              x: '18%',
+              scale: 0.97,
+              opacity: 0,
+              transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+            }}
+            className="relative z-10 w-full max-w-xl origin-top-right bg-(--bg-surface) border-l border-(--border-subtle) h-full flex flex-col"
           >
             <div className="px-6 py-4 border-b border-(--border-subtle) flex items-start justify-between gap-4">
               <div>

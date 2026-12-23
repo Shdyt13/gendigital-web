@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Download, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { DURATION, EASE_OUT } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 
@@ -21,6 +22,7 @@ export function InstallShortcutButton({
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [modalOrigin, setModalOrigin] = useState<string>('50% 50%');
   const [installing, setInstalling] = useState(false);
   const [downloadingUrl, setDownloadingUrl] = useState(false);
 
@@ -52,7 +54,12 @@ export function InstallShortcutButton({
     };
   }, []);
 
-  async function handleClick() {
+  async function handleClick(e: MouseEvent<HTMLButtonElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ox = Math.round(((rect.left + rect.width / 2) / window.innerWidth) * 100);
+    const oy = Math.round(((rect.top + rect.height / 2) / window.innerHeight) * 100);
+    setModalOrigin(`${ox}% ${oy}%`);
+
     if (deferredPrompt) {
       setInstalling(true);
       try {
@@ -122,8 +129,8 @@ export function InstallShortcutButton({
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.16 } }}
-              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              animate={{ opacity: 1, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+              exit={{ opacity: 0, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
               onClick={() => setGuideOpen(false)}
               className="fixed inset-0 bg-[#020617]/55"
             />
@@ -131,18 +138,17 @@ export function InstallShortcutButton({
               role="dialog"
               aria-modal="true"
               aria-label={t('Install Shortcut Admin', 'Install Admin Shortcut')}
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              style={{ transformOrigin: modalOrigin }}
+              initial={{ opacity: 0, scale: 0.88 }}
               animate={{
                 opacity: 1,
                 scale: 1,
-                y: 0,
-                transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+                transition: { duration: DURATION.base, ease: EASE_OUT },
               }}
               exit={{
                 opacity: 0,
-                scale: 0.96,
-                y: 4,
-                transition: { duration: 0.12, ease: [0.22, 1, 0.36, 1] },
+                scale: 0.92,
+                transition: { duration: DURATION.fast, ease: EASE_OUT },
               }}
               className="relative z-10 w-full max-w-md card-elevated p-6"
             >
