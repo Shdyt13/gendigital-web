@@ -9,6 +9,7 @@ import { PromosPage } from '@/pages/PromosPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { TermsOfServicePage } from '@/pages/TermsOfServicePage';
 import { PrivacyPolicyPage } from '@/pages/PrivacyPolicyPage';
+import { RouteSeoManager } from '@/components/seo/SeoManager';
 
 const AdminLayout = lazy(() =>
   import('@/components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })),
@@ -67,7 +68,9 @@ function NotFoundPage() {
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <RouteSeoManager />
+      <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/projects" element={<ProjectsPage />} />
@@ -104,5 +107,6 @@ export default function App() {
         <Route path="roadmaps" element={<Navigate to="/admin" replace />} />
       </Route>
     </Routes>
+    </>
   );
 }

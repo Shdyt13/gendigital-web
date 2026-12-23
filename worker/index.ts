@@ -16,6 +16,97 @@ export interface Env {
 const VALID_STATUSES = new Set(['completed', 'in_progress', 'planned']);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB (R2)
 const MAX_D1_MEDIA_BYTES = 900 * 1024; // ~900 KB fallback limit in D1
+const CANONICAL_ORIGIN = 'https://gendigital.my.id';
+const STATIC_SITEMAP_PATHS = [
+  { path: '/', priority: '1.0', changefreq: 'weekly' },
+  { path: '/projects', priority: '0.9', changefreq: 'weekly' },
+  { path: '/promos', priority: '0.8', changefreq: 'weekly' },
+  { path: '/about', priority: '0.8', changefreq: 'monthly' },
+  { path: '/terms', priority: '0.4', changefreq: 'yearly' },
+  { path: '/privacy', priority: '0.4', changefreq: 'yearly' },
+] as const;
+
+function escapeXml(input: string): string {
+  return input
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function isPublicPagePath(path: string): boolean {
+  if (
+    path.startsWith('/api/') ||
+    path.startsWith('/media/') ||
+    path.startsWith('/admin') ||
+    path.startsWith('/assets/') ||
+    path.startsWith('/brand/') ||
+    path === '/sw.js' ||
+    path === '/manifest.webmanifest'
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function handleRobotsTxt(): Response {
+  const body = [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    'Disallow: /admin/',
+    'Disallow: /api/',
+    '',
+    `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`,
+    '',
+  ].join('\n');
+
+  return new Response(body, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+    },
+  });
+}
+
+async function handleSitemapXml(env: Env): Promise<Response> {
+  const today = todayWibDate();
+  const entries: string[] = STATIC_SITEMAP_PATHS.map(
+    (item) =>
+      `  <url>\n    <loc>${CANONICAL_ORIGIN}${item.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${item.changefreq}</changefreq>\n    <priority>${item.priority}</priority>\n  </url>`,
+  );
+
+  try {
+    const res = await env.DB.prepare(
+      `SELECT slug, created_at FROM projects ORDER BY ${PROJECT_ORDER_SQL}`,
+    ).all<{ slug: string; created_at?: string }>();
+    for (const row of res.results ?? []) {
+      const slug = String(row.slug ?? '').trim();
+      if (!slug) continue;
+      const lastmod =
+        typeof row.created_at === 'string' && row.created_at.length >= 10
+          ? row.created_at.slice(0, 10)
+          : today;
+      entries.push(
+        `  <url>\n    <loc>${CANONICAL_ORIGIN}/projects/${escapeXml(encodeURIComponent(slug))}</loc>\n    <lastmod>${escapeXml(lastmod)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
+      );
+    }
+  } catch {
+    // Tetap sajikan halaman statis jika D1 sedang tidak tersedia
+  }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
+
+  return new Response(xml, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+    },
+  });
+}
 
 const PROJECT_ORDER_SQL = `
   CASE slug
@@ -616,6 +707,30 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method.toUpperCase();
+    const host = url.hostname.toLowerCase();
+    const isWorkersDev = host.endsWith('.workers.dev');
+    const isWwwCanonical = host === 'www.gendigital.my.id';
+
+    // Cegah duplikasi indeks dari host *.workers.dev & www.gendigital.my.id untuk halaman publik
+    if ((isWorkersDev || isWwwCanonical) && (method === 'GET' || method === 'HEAD') && isPublicPagePath(path)) {
+      const target = `${CANONICAL_ORIGIN}${path}${url.search}`;
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: target,
+          'X-Robots-Tag': 'noindex, nofollow',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
+
+    if (path === '/robots.txt' && (method === 'GET' || method === 'HEAD')) {
+      return handleRobotsTxt();
+    }
+
+    if (path === '/sitemap.xml' && (method === 'GET' || method === 'HEAD')) {
+      return handleSitemapXml(env);
+    }
 
     if (path === '/api/health' && method === 'GET') {
       return jsonResponse({
@@ -672,6 +787,16 @@ export default {
       return handleAdminRoutes(request, url, env);
     }
 
-    return env.ASSETS.fetch(request);
+    const assetRes = await env.ASSETS.fetch(request);
+    if (isWorkersDev || path.startsWith('/admin')) {
+      const headers = new Headers(assetRes.headers);
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers,
+      });
+    }
+    return assetRes;
   },
 };

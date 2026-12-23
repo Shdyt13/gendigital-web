@@ -13,11 +13,24 @@ import { formatDateId } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ProjectVisual } from '@/components/ui/ProjectVisualPlaceholder';
 import { ErrorState } from '@/components/ui/StateBlocks';
+import { usePageSeo } from '@/components/seo/SeoManager';
 
 export function ProjectDetailPage() {
   const { locale, t } = useI18n();
   const { slug } = useParams<{ slug: string }>();
   const detailQuery = useProjectDetail(slug);
+  const loadedProject = detailQuery.data?.project;
+
+  usePageSeo(
+    loadedProject
+      ? {
+          title: `${loadedProject.title} — Gendigital.id`,
+          description: getLocalizedProjectSummary(loadedProject, locale),
+          path: `/projects/${loadedProject.slug}`,
+          image: loadedProject.thumbnail_url,
+        }
+      : null,
+  );
 
   if (detailQuery.isLoading) {
     return (
