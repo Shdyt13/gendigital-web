@@ -1,14 +1,15 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Download, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { DURATION, EASE_OUT } from '@/lib/motion';
+import { triggerNativePwaInstall, usePwaInstall } from '@/lib/pwaInstall';
 import { cn } from '@/lib/utils';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+function isMobileDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
 export function InstallShortcutButton({
@@ -19,40 +20,12 @@ export function InstallShortcutButton({
   className?: string;
 }) {
   const { t } = useI18n();
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const { deferredPrompt, isInstalled } = usePwaInstall();
   const [guideOpen, setGuideOpen] = useState(false);
   const [modalOrigin, setModalOrigin] = useState<string>('50% 50%');
   const [installing, setInstalling] = useState(false);
   const [downloadingUrl, setDownloadingUrl] = useState(false);
-
-  useEffect(() => {
-    const standalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) {
-      setIsInstalled(true);
-    }
-
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
-    const onAppInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-      setGuideOpen(false);
-    };
-
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    window.addEventListener('appinstalled', onAppInstalled);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-      window.removeEventListener('appinstalled', onAppInstalled);
-    };
-  }, []);
+  const isMobile = isMobileDevice();
 
   async function handleClick(e: MouseEvent<HTMLButtonElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -63,17 +36,13 @@ export function InstallShortcutButton({
     if (deferredPrompt) {
       setInstalling(true);
       try {
-        await deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        if (choice.outcome === 'accepted') {
-          setIsInstalled(true);
-        }
-        setDeferredPrompt(null);
+        await triggerNativePwaInstall();
       } finally {
         setInstalling(false);
       }
       return;
     }
+
     setGuideOpen(true);
   }
 
@@ -181,12 +150,12 @@ export function InstallShortcutButton({
               <div className="mt-4 space-y-2.5 text-xs leading-relaxed text-(--text-secondary)">
                 <div className="p-3 rounded-lg border border-(--border-subtle) bg-(--bg-subtle)">
                   <p className="font-semibold text-(--brand-navy)">
-                    Chrome / Edge (Desktop &amp; Android)
+                    Chrome (Android &amp; Desktop)
                   </p>
                   <p className="mt-0.5">
                     {t(
-                      'Klik ikon Install di bilah alamat browser atau buka Menu (⋮) → "Install Gendigital CMS" / "Tambahkan ke layar utama".',
-                      'Click the Install icon in the browser address bar or open Menu (⋮) → "Install Gendigital CMS" / "Add to Home Screen".',
+                      'Buka Menu Chrome (⋮) → pilih "Tambahkan ke layar utama" (Add to Home screen) → "Install". Pada HP Xiaomi/MIUI, pastikan izin "Pintasan layar utama" (Home screen shortcuts) untuk Chrome aktif di Setelan Aplikasi.',
+                      'Open Chrome Menu (⋮) → choose "Add to Home screen" → "Install". On Xiaomi/MIUI phones, ensure "Home screen shortcuts" permission is enabled for Chrome in App Settings.',
                     )}
                   </p>
                 </div>
@@ -202,16 +171,22 @@ export function InstallShortcutButton({
               </div>
 
               <div className="mt-5 pt-4 border-t border-(--border-subtle) flex flex-wrap items-center justify-between gap-2">
-                <LoadingButton
-                  type="button"
-                  onClick={handleDownloadDesktopShortcut}
-                  loading={downloadingUrl}
-                  loadingText={t('Menyiapkan...', 'Preparing...')}
-                  icon={<Download className="w-3.5 h-3.5" />}
-                  className="px-4 py-2 rounded-full bg-(--brand-royal) text-white text-xs font-semibold hover:bg-(--brand-royal-hover)"
-                >
-                  {t('Unduh Shortcut Desktop (.url)', 'Download Desktop Shortcut (.url)')}
-                </LoadingButton>
+                {!isMobile ? (
+                  <LoadingButton
+                    type="button"
+                    onClick={handleDownloadDesktopShortcut}
+                    loading={downloadingUrl}
+                    loadingText={t('Menyiapkan...', 'Preparing...')}
+                    icon={<Download className="w-3.5 h-3.5" />}
+                    className="px-4 py-2 rounded-full bg-(--brand-royal) text-white text-xs font-semibold hover:bg-(--brand-royal-hover)"
+                  >
+                    {t('Unduh Shortcut Desktop (.url)', 'Download Desktop Shortcut (.url)')}
+                  </LoadingButton>
+                ) : (
+                  <span className="text-[11px] text-(--text-muted)">
+                    {t('Buka lewat Chrome biasa (bukan Incognito).', 'Open in regular Chrome (not Incognito).')}
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => setGuideOpen(false)}

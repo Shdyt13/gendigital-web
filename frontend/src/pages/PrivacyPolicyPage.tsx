@@ -153,7 +153,7 @@ export function PrivacyPolicyPage() {
               { label: 'Person in Charge:', text: '[Person in Charge / Gendigital.id Team]' },
               { label: 'Telegram:', text: 'https://t.me/gendigital_id' },
               { label: 'Email:', text: '[Official Email]' },
-              { label: 'Website:', text: 'https://gendigital-web.gendigital-id.workers.dev/ (or gendigital.id)' },
+              { label: 'Website:', text: 'https://gendigital.my.id (or gendigital-web.gendigital-id.workers.dev)' },
             ],
           },
         ]
@@ -292,7 +292,7 @@ export function PrivacyPolicyPage() {
               { label: 'Penanggung Jawab:', text: '[Nama Penanggung Jawab / Tim Gendigital.id]' },
               { label: 'Telegram:', text: 'https://t.me/gendigital_id' },
               { label: 'Email:', text: '[Email Resmi]' },
-              { label: 'Website:', text: 'https://gendigital-web.gendigital-id.workers.dev/ (atau gendigital.id)' },
+              { label: 'Website:', text: 'https://gendigital.my.id (atau gendigital-web.gendigital-id.workers.dev)' },
             ],
           },
         ];
@@ -334,8 +334,8 @@ export function PrivacyPolicyPage() {
           </p>
           <p className="mt-4 text-sm sm:text-base leading-relaxed text-(--text-secondary) max-w-[72ch]">
             {t(
-              'Gendigital.id menghargai dan berupaya melindungi privasi setiap pengunjung serta calon klien sesuai prinsip umum peraturan perundang-undangan yang berlaku di Indonesia, termasuk Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Kebijakan ini menjelaskan bagaimana informasi dikumpulkan, digunakan, disimpan, dan dilindungi saat Anda mengakses website profil Gendigital.id (https://gendigital-web.gendigital-id.workers.dev/ dan/atau gendigital.id).',
-              'Gendigital.id respects and strives to protect the privacy of every visitor and prospective client in accordance with Indonesian laws and regulations, including Law No. 27 of 2022 on Personal Data Protection (UU PDP). This policy explains how information is collected, used, stored, and protected when you access the Gendigital.id profile website (https://gendigital-web.gendigital-id.workers.dev/ and/or gendigital.id).',
+              'Gendigital.id menghargai dan berupaya melindungi privasi setiap pengunjung serta calon klien sesuai prinsip umum peraturan perundang-undangan yang berlaku di Indonesia, termasuk Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Kebijakan ini menjelaskan bagaimana informasi dikumpulkan, digunakan, disimpan, dan dilindungi saat Anda mengakses website profil Gendigital.id (https://gendigital.my.id dan/atau gendigital-web.gendigital-id.workers.dev).',
+              'Gendigital.id respects and strives to protect the privacy of every visitor and prospective client in accordance with Indonesian laws and regulations, including Law No. 27 of 2022 on Personal Data Protection (UU PDP). This policy explains how information is collected, used, stored, and protected when you access the Gendigital.id profile website (https://gendigital.my.id and/or gendigital-web.gendigital-id.workers.dev).',
             )}
           </p>
         </header>

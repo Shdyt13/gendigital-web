@@ -1,7 +1,7 @@
 export const BRAND = {
   name: 'Gendigital.id',
   tagline: 'SOLUSI APLIKASI DIGITAL',
-  domain: 'https://gendigital.id',
+  domain: 'https://gendigital.my.id',
   telegramUrl: 'https://t.me/gendigital_id',
   telegramHandle: '@gendigital_id',
   instagramUrl: 'https://www.instagram.com/gendigital_id?lqvp=cDlkdGljNGQ1dDlo',

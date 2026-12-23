@@ -138,7 +138,7 @@ export function TermsOfServicePage() {
             title: 'Official Contact',
             paragraphs: ['For questions regarding these Terms of Service, please contact us via:'],
             bullets: [
-              { label: 'Website:', text: 'https://gendigital-web.gendigital-id.workers.dev/ (or gendigital.id)' },
+              { label: 'Website:', text: 'https://gendigital.my.id (atau gendigital-web.gendigital-id.workers.dev)' },
               { label: 'Telegram:', text: 'https://t.me/gendigital_id' },
               { label: 'Email:', text: '[Official Email]' },
               { label: 'Location:', text: '[City/Regency of Domicile], Indonesia' },
@@ -266,7 +266,7 @@ export function TermsOfServicePage() {
             title: 'Kontak Resmi',
             paragraphs: ['Untuk pertanyaan mengenai Ketentuan Layanan ini, hubungi kami melalui:'],
             bullets: [
-              { label: 'Website:', text: 'https://gendigital-web.gendigital-id.workers.dev/ (atau gendigital.id)' },
+              { label: 'Website:', text: 'https://gendigital.my.id (atau gendigital-web.gendigital-id.workers.dev)' },
               { label: 'Telegram:', text: 'https://t.me/gendigital_id' },
               { label: 'Email:', text: '[Email Resmi]' },
               { label: 'Lokasi:', text: '[Kota/Kabupaten Domisili], Indonesia' },
@@ -311,8 +311,8 @@ export function TermsOfServicePage() {
           </p>
           <p className="mt-4 text-sm sm:text-base leading-relaxed text-(--text-secondary) max-w-[72ch]">
             {t(
-              'Selamat datang di website profil resmi Gendigital.id (https://gendigital-web.gendigital-id.workers.dev/ dan/atau domain resmi gendigital.id, selanjutnya disebut "Situs"). Dengan mengakses atau menggunakan Situs ini, Anda dianggap telah membaca, memahami, dan menyetujui Ketentuan Layanan berikut.',
-              'Welcome to the official profile website of Gendigital.id (https://gendigital-web.gendigital-id.workers.dev/ and/or official domain gendigital.id, hereinafter referred to as the "Site"). By accessing or using this Site, you are deemed to have read, understood, and agreed to the following Terms of Service.',
+              'Selamat datang di website profil resmi Gendigital.id (https://gendigital.my.id dan/atau subdomain Cloudflare Workers resmi, selanjutnya disebut "Situs"). Dengan mengakses atau menggunakan Situs ini, Anda dianggap telah membaca, memahami, dan menyetujui Ketentuan Layanan berikut.',
+              'Welcome to the official profile website of Gendigital.id (https://gendigital.my.id and/or its official Cloudflare Workers domain, hereinafter referred to as the "Site"). By accessing or using this Site, you are deemed to have read, understood, and agreed to the following Terms of Service.',
             )}
           </p>
         </header>
