@@ -1,10 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { motion } from 'motion/react';
 import { Loader2, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import { useAdminProjects, useMediaMutations, useProjectMutations } from '@/lib/adminQueries';
 import { useI18n } from '@/lib/i18n';
 import { IMAGE_ACCEPT_ATTR, validateImageFile, validateProjectInput } from '@/lib/validation';
 import type { Project, ProjectInput, ProjectStatus } from '@/lib/types';
-import { slugify } from '@/lib/utils';
+import { cn, slugify } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SlideModal } from '@/components/admin/SlideModal';
 import { EmptyState, ErrorState } from '@/components/ui/StateBlocks';
@@ -20,6 +21,7 @@ const EMPTY_FORM: ProjectInput = {
   tech_stack: [],
   thumbnail_url: '',
   demo_url: '',
+  is_public: 1,
 };
 
 export function AdminProjectsPage() {
@@ -37,6 +39,7 @@ export function AdminProjectsPage() {
   const [slugTouched, setSlugTouched] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -67,6 +70,7 @@ export function AdminProjectsPage() {
       tech_stack: [...project.tech_stack],
       thumbnail_url: project.thumbnail_url ?? '',
       demo_url: project.demo_url ?? '',
+      is_public: project.is_public === 0 ? 0 : 1,
     });
     setTechInput('');
     setSlugTouched(true);
@@ -100,6 +104,29 @@ export function AdminProjectsPage() {
           ? err.message
           : t('Gagal mengunggah thumbnail.', 'Failed to upload thumbnail.'),
       ]);
+    }
+  }
+
+  async function handleTogglePublic(project: Project) {
+    if (togglingId === project.id) return;
+    setTogglingId(project.id);
+    try {
+      await update.mutateAsync({
+        id: project.id,
+        input: {
+          slug: project.slug,
+          title: project.title,
+          summary: project.summary,
+          category: project.category,
+          status: project.status,
+          tech_stack: project.tech_stack,
+          thumbnail_url: project.thumbnail_url,
+          demo_url: project.demo_url,
+          is_public: project.is_public === 0 ? 1 : 0,
+        },
+      });
+    } finally {
+      setTogglingId(null);
     }
   }
 
@@ -229,7 +256,37 @@ export function AdminProjectsPage() {
                   ) : null}
                 </div>
 
-                <div className="pt-2.5 border-t border-(--border-subtle) flex items-center justify-end gap-1.5">
+                <div className="pt-2.5 border-t border-(--border-subtle) flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={project.is_public !== 0}
+                      aria-label={t('Ubah visibilitas publik proyek', 'Toggle project visibility')}
+                      disabled={togglingId === project.id}
+                      onClick={() => void handleTogglePublic(project)}
+                      className={cn(
+                        'relative inline-flex h-5 w-9 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait',
+                        project.is_public !== 0
+                          ? 'bg-(--brand-royal) border-(--brand-royal)'
+                          : 'bg-(--bg-surface-muted) border-(--border-strong)',
+                      )}
+                    >
+                      <motion.span
+                        layout
+                        transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                        className={cn(
+                          'inline-block h-3.5 w-3.5 rounded-full bg-white',
+                          project.is_public !== 0 ? 'translate-x-4' : 'translate-x-0.5',
+                        )}
+                      />
+                    </button>
+                    <span className="text-xs text-(--text-secondary)">
+                      {project.is_public !== 0 ? t('Publik', 'Public') : t('Tersembunyi', 'Hidden')}
+                    </span>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => openEdit(project)}
@@ -269,6 +326,7 @@ export function AdminProjectsPage() {
                       <Trash2 className="w-3.5 h-3.5" />
                     )}
                   </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -282,6 +340,7 @@ export function AdminProjectsPage() {
                 <th className="px-4 py-3">{t('Proyek', 'Project')}</th>
                 <th className="px-4 py-3">{t('Kategori', 'Category')}</th>
                 <th className="px-4 py-3">{t('Status', 'Status')}</th>
+                <th className="px-4 py-3">{t('Publik', 'Public')}</th>
                 <th className="px-4 py-3">Tech Stack</th>
                 <th className="px-4 py-3 text-right">{t('Aksi', 'Actions')}</th>
               </tr>
@@ -298,6 +357,31 @@ export function AdminProjectsPage() {
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap">
                     <StatusBadge status={project.status} />
+                  </td>
+                  <td className="px-4 py-3.5 whitespace-nowrap">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={project.is_public !== 0}
+                      aria-label={t('Ubah visibilitas publik proyek', 'Toggle project visibility')}
+                      disabled={togglingId === project.id}
+                      onClick={() => void handleTogglePublic(project)}
+                      className={cn(
+                        'relative inline-flex h-5 w-9 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait',
+                        project.is_public !== 0
+                          ? 'bg-(--brand-royal) border-(--brand-royal)'
+                          : 'bg-(--bg-surface-muted) border-(--border-strong)',
+                      )}
+                    >
+                      <motion.span
+                        layout
+                        transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                        className={cn(
+                          'inline-block h-3.5 w-3.5 rounded-full bg-white',
+                          project.is_public !== 0 ? 'translate-x-4' : 'translate-x-0.5',
+                        )}
+                      />
+                    </button>
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex flex-wrap gap-1 max-w-xs">
@@ -558,6 +642,16 @@ export function AdminProjectsPage() {
               className="w-full px-3 py-2 rounded-md border border-(--border-subtle) font-mono text-xs focus:border-(--brand-royal) focus:outline-none"
             />
           </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-(--text-primary) cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.is_public !== 0}
+              onChange={(e) => setForm({ ...form, is_public: e.target.checked ? 1 : 0 })}
+              className="rounded-sm accent-[#1E6BFF]"
+            />
+            {t('Tampilkan proyek ini di halaman publik', 'Show this project on public pages')}
+          </label>
 
           <div className="pt-4 border-t border-(--border-subtle) flex justify-end gap-2">
             <button

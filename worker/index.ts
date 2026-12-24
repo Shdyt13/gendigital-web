@@ -80,7 +80,7 @@ async function handleSitemapXml(env: Env): Promise<Response> {
 
   try {
     const res = await env.DB.prepare(
-      `SELECT slug, created_at FROM projects ORDER BY ${PROJECT_ORDER_SQL}`,
+      `SELECT slug, created_at FROM projects WHERE is_public = 1 ORDER BY ${PROJECT_ORDER_SQL}`,
     ).all<{ slug: string; created_at?: string }>();
     for (const row of res.results ?? []) {
       const slug = String(row.slug ?? '').trim();
@@ -200,6 +200,7 @@ function mapProjectRow(row: Record<string, unknown>) {
     tech_stack: techStack,
     thumbnail_url: row.thumbnail_url ?? null,
     demo_url: row.demo_url ?? null,
+    is_public: row.is_public === 0 ? 0 : 1,
     created_at: row.created_at,
   };
 }
@@ -242,7 +243,7 @@ async function handlePublicProjects(url: URL, env: Env): Promise<Response> {
     return jsonError(400, 'INVALID_STATUS', 'Status proyek harus completed, in_progress, atau planned.');
   }
 
-  const conditions: string[] = [];
+  const conditions: string[] = ['is_public = 1'];
   const binds: unknown[] = [];
   if (status) {
     conditions.push(`status = ?${binds.length + 1}`);
@@ -253,9 +254,9 @@ async function handlePublicProjects(url: URL, env: Env): Promise<Response> {
     binds.push(category);
   }
 
-  const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  const where = `WHERE ${conditions.join(' AND ')}`;
   const sql = `
-    SELECT id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, created_at
+    SELECT id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, is_public, created_at
     FROM projects
     ${where}
     ORDER BY ${PROJECT_ORDER_SQL}
@@ -268,7 +269,7 @@ async function handlePublicProjects(url: URL, env: Env): Promise<Response> {
 
 async function handleProjectDetail(slug: string, env: Env): Promise<Response> {
   const row = await env.DB.prepare(
-    'SELECT id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, created_at FROM projects WHERE slug = ?1',
+    'SELECT id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, is_public, created_at FROM projects WHERE slug = ?1 AND is_public = 1',
   )
     .bind(slug)
     .first();
@@ -431,7 +432,7 @@ async function handleAdminRoutes(req: Request, url: URL, env: Env): Promise<Resp
           .bind(today)
           .first<{ total: number }>(),
         env.DB.prepare(
-          `SELECT id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, created_at
+          `SELECT id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, is_public, created_at
            FROM projects ORDER BY ${PROJECT_ORDER_SQL} LIMIT 5`,
         ).all(),
         env.DB.prepare(
@@ -531,7 +532,7 @@ async function handleAdminRoutes(req: Request, url: URL, env: Env): Promise<Resp
   // PROJECTS CRUD
   if (path === '/api/admin/projects' && method === 'GET') {
     const res = await env.DB.prepare(
-      `SELECT id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, created_at
+      `SELECT id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, is_public, created_at
        FROM projects ORDER BY ${PROJECT_ORDER_SQL}`,
     ).all();
     return jsonResponse({ data: (res.results ?? []).map(mapProjectRow) });
@@ -550,12 +551,13 @@ async function handleAdminRoutes(req: Request, url: URL, env: Env): Promise<Resp
     const techStack = Array.isArray(body?.tech_stack)
       ? JSON.stringify(body.tech_stack.map((t) => String(t).trim()).filter(Boolean))
       : '[]';
+    const isPublic = body?.is_public === 0 || body?.is_public === false ? 0 : 1;
 
     try {
       const res = await env.DB.prepare(
-        `INSERT INTO projects (slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-         RETURNING id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, created_at`,
+        `INSERT INTO projects (slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, is_public)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+         RETURNING id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, is_public, created_at`,
       )
         .bind(
           slug,
@@ -566,6 +568,7 @@ async function handleAdminRoutes(req: Request, url: URL, env: Env): Promise<Resp
           techStack,
           body?.thumbnail_url ? String(body.thumbnail_url).trim() : null,
           body?.demo_url ? String(body.demo_url).trim() : null,
+          isPublic,
         )
         .first();
       return jsonResponse({ data: res ? mapProjectRow(res) : null }, 201);
@@ -590,12 +593,13 @@ async function handleAdminRoutes(req: Request, url: URL, env: Env): Promise<Resp
       const techStack = Array.isArray(body?.tech_stack)
         ? JSON.stringify(body.tech_stack.map((t) => String(t).trim()).filter(Boolean))
         : '[]';
+      const isPublic = body?.is_public === 0 || body?.is_public === false ? 0 : 1;
 
       const res = await env.DB.prepare(
         `UPDATE projects
-         SET slug = ?1, title = ?2, summary = ?3, category = ?4, status = ?5, tech_stack = ?6, thumbnail_url = ?7, demo_url = ?8
-         WHERE id = ?9
-         RETURNING id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, created_at`,
+         SET slug = ?1, title = ?2, summary = ?3, category = ?4, status = ?5, tech_stack = ?6, thumbnail_url = ?7, demo_url = ?8, is_public = ?9
+         WHERE id = ?10
+         RETURNING id, slug, title, summary, category, status, tech_stack, thumbnail_url, demo_url, is_public, created_at`,
       )
         .bind(
           slug,
@@ -606,6 +610,7 @@ async function handleAdminRoutes(req: Request, url: URL, env: Env): Promise<Resp
           techStack,
           body?.thumbnail_url ? String(body.thumbnail_url).trim() : null,
           body?.demo_url ? String(body.demo_url).trim() : null,
+          isPublic,
           id,
         )
         .first();

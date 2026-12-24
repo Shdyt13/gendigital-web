@@ -146,6 +146,7 @@ export function useProjectMutations() {
     qc.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
     qc.invalidateQueries({ queryKey: ['admin', 'roadmaps'] });
     qc.invalidateQueries({ queryKey: ['public', 'projects'] });
+    qc.invalidateQueries({ queryKey: ['public', 'project'] });
   };
 
   const create = useMutation({
@@ -163,6 +164,7 @@ export function useProjectMutations() {
             tech_stack: input.tech_stack,
             thumbnail_url: input.thumbnail_url ?? null,
             demo_url: input.demo_url ?? null,
+            is_public: input.is_public === 0 ? 0 : 1,
             created_at: new Date().toISOString(),
           };
           devProjects = [created, ...devProjects];
@@ -186,6 +188,7 @@ export function useProjectMutations() {
               slug: input.slug?.trim() ? slugify(input.slug) : slugify(input.title),
               thumbnail_url: input.thumbnail_url ?? null,
               demo_url: input.demo_url ?? null,
+              is_public: input.is_public === 0 ? 0 : 1,
             };
             return updated;
           });

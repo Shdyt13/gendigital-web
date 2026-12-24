@@ -48,6 +48,7 @@ export function AdminDashboardPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | ProjectStatus>('all');
   const [dragActive, setDragActive] = useState(false);
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
+  const [togglingKey, setTogglingKey] = useState<string | null>(null);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
 
@@ -87,7 +88,7 @@ export function AdminDashboardPage() {
       category: p.category,
       status: p.status,
       thumbnail: p.thumbnail_url,
-      isPublic: true,
+      isPublic: p.is_public !== 0,
       rawProject: p,
     }));
 
@@ -108,6 +109,45 @@ export function AdminDashboardPage() {
       return true;
     });
   }, [projectsQuery.data, promosQuery.data, search, statusFilter]);
+
+  async function handleToggleRowPublic(row: (typeof unifiedRows)[number]) {
+    const rowKey = `${row.kind}-${row.id}`;
+    if (togglingKey === rowKey) return;
+    setTogglingKey(rowKey);
+    try {
+      if (row.kind === 'promo') {
+        await promoMutations.update.mutateAsync({
+          id: row.rawPromo.id,
+          input: {
+            title: row.rawPromo.title,
+            description: row.rawPromo.description,
+            banner_url: row.rawPromo.banner_url,
+            cta_link: row.rawPromo.cta_link,
+            start_date: row.rawPromo.start_date,
+            end_date: row.rawPromo.end_date,
+            is_active: row.isPublic ? 0 : 1,
+          },
+        });
+      } else {
+        await projectMutations.update.mutateAsync({
+          id: row.rawProject.id,
+          input: {
+            slug: row.rawProject.slug,
+            title: row.rawProject.title,
+            summary: row.rawProject.summary,
+            category: row.rawProject.category,
+            status: row.rawProject.status,
+            tech_stack: row.rawProject.tech_stack,
+            thumbnail_url: row.rawProject.thumbnail_url,
+            demo_url: row.rawProject.demo_url,
+            is_public: row.isPublic ? 0 : 1,
+          },
+        });
+      }
+    } finally {
+      setTogglingKey(null);
+    }
+  }
 
   async function handleFileUpload(file: File | undefined) {
     if (!file) return;
@@ -284,42 +324,32 @@ export function AdminDashboardPage() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <StatusBadge status={row.status} />
-                    {row.kind === 'promo' ? (
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={row.isPublic}
-                        onClick={() =>
-                          promoMutations.update.mutate({
-                            id: row.rawPromo.id,
-                            input: {
-                              title: row.rawPromo.title,
-                              description: row.rawPromo.description,
-                              banner_url: row.rawPromo.banner_url,
-                              cta_link: row.rawPromo.cta_link,
-                              start_date: row.rawPromo.start_date,
-                              end_date: row.rawPromo.end_date,
-                              is_active: row.isPublic ? 0 : 1,
-                            },
-                          })
-                        }
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={row.isPublic}
+                      aria-label={t(
+                        `Ubah visibilitas publik ${row.title}`,
+                        `Toggle public visibility for ${row.title}`,
+                      )}
+                      disabled={togglingKey === `${row.kind}-${row.id}`}
+                      onClick={() => void handleToggleRowPublic(row)}
+                      className={cn(
+                        'relative inline-flex h-5 w-9 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait',
+                        row.isPublic
+                          ? 'bg-(--brand-royal) border-(--brand-royal)'
+                          : 'bg-(--bg-surface-muted) border-(--border-strong)',
+                      )}
+                    >
+                      <motion.span
+                        layout
+                        transition={{ type: 'spring', stiffness: 500, damping: 38 }}
                         className={cn(
-                          'relative inline-flex h-5 w-9 items-center rounded-full border transition-colors cursor-pointer',
-                          row.isPublic
-                            ? 'bg-(--brand-royal) border-(--brand-royal)'
-                            : 'bg-(--bg-surface-muted) border-(--border-strong)',
+                          'inline-block h-3.5 w-3.5 rounded-full bg-white',
+                          row.isPublic ? 'translate-x-4' : 'translate-x-0.5',
                         )}
-                      >
-                        <motion.span
-                          layout
-                          transition={{ type: 'spring', stiffness: 500, damping: 38 }}
-                          className={cn(
-                            'inline-block h-3.5 w-3.5 rounded-full bg-white',
-                            row.isPublic ? 'translate-x-4' : 'translate-x-0.5',
-                          )}
-                        />
-                      </button>
-                    ) : null}
+                      />
+                    </button>
                   </div>
 
                   <div className="inline-flex items-center gap-1">
@@ -411,46 +441,32 @@ export function AdminDashboardPage() {
                       <StatusBadge status={row.status} />
                     </td>
                     <td className="py-3 px-3">
-                      {row.kind === 'promo' ? (
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={row.isPublic}
-                          onClick={() =>
-                            promoMutations.update.mutate({
-                              id: row.rawPromo.id,
-                              input: {
-                                title: row.rawPromo.title,
-                                description: row.rawPromo.description,
-                                banner_url: row.rawPromo.banner_url,
-                                cta_link: row.rawPromo.cta_link,
-                                start_date: row.rawPromo.start_date,
-                                end_date: row.rawPromo.end_date,
-                                is_active: row.isPublic ? 0 : 1,
-                              },
-                            })
-                          }
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={row.isPublic}
+                        aria-label={t(
+                          `Ubah visibilitas publik ${row.title}`,
+                          `Toggle public visibility for ${row.title}`,
+                        )}
+                        disabled={togglingKey === `${row.kind}-${row.id}`}
+                        onClick={() => void handleToggleRowPublic(row)}
+                        className={cn(
+                          'relative inline-flex h-5 w-9 items-center rounded-full border transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait',
+                          row.isPublic
+                            ? 'bg-(--brand-royal) border-(--brand-royal)'
+                            : 'bg-(--bg-surface-muted) border-(--border-strong)',
+                        )}
+                      >
+                        <motion.span
+                          layout
+                          transition={{ type: 'spring', stiffness: 500, damping: 38 }}
                           className={cn(
-                            'relative inline-flex h-5 w-9 items-center rounded-full border transition-colors cursor-pointer',
-                            row.isPublic
-                              ? 'bg-(--brand-royal) border-(--brand-royal)'
-                              : 'bg-(--bg-surface-muted) border-(--border-strong)',
+                            'inline-block h-3.5 w-3.5 rounded-full bg-white',
+                            row.isPublic ? 'translate-x-4' : 'translate-x-0.5',
                           )}
-                        >
-                          <motion.span
-                            layout
-                            transition={{ type: 'spring', stiffness: 500, damping: 38 }}
-                            className={cn(
-                              'inline-block h-3.5 w-3.5 rounded-full bg-white',
-                              row.isPublic ? 'translate-x-4' : 'translate-x-0.5',
-                            )}
-                          />
-                        </button>
-                      ) : (
-                        <span className="inline-flex h-5 w-9 items-center rounded-full bg-(--brand-royal) px-0.5 justify-end">
-                          <span className="h-3.5 w-3.5 rounded-full bg-white" />
-                        </span>
-                      )}
+                        />
+                      </button>
                     </td>
                     <td className="py-3 pl-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">

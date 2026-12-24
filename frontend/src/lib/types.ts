@@ -32,6 +32,7 @@ export interface Project {
   tech_stack: string[];
   thumbnail_url: string | null;
   demo_url: string | null;
+  is_public?: number; // 1 | 0
   created_at: string;
 }
 
@@ -44,6 +45,7 @@ export interface ProjectInput {
   tech_stack: string[];
   thumbnail_url?: string | null;
   demo_url?: string | null;
+  is_public?: number;
 }
 
 export interface ProjectRoadmap {
