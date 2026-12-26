@@ -7,6 +7,7 @@ Cargo.lock
 /node_modules
 /frontend/node_modules
 /frontend/dist
+*.tsbuildinfo
 
 # Wrangler local state
 /.wrangler
